@@ -39,8 +39,8 @@ File: `client/.env`
 | Route              | File                         | Status              | Notes                                    |
 | ------------------ | ---------------------------- | ------------------- | ---------------------------------------- |
 | `/`                | `src/App.tsx`                | ✅ Done             | Redirects to `/login`                    |
-| `/login`           | `routes/login.tsx`           | ✅ Done (UI only)   | React Router DOM route; not wired to API |
-| `/register`        | `routes/register.tsx`        | ✅ Done (UI only)   | React Router DOM route; not wired to API |
+| `/login`           | `pages/login.tsx`            | ✅ Done (UI only)   | React Router DOM route; not wired to API |
+| `/register`        | `pages/register.tsx`         | ✅ Done (UI only)   | React Router DOM route; not wired to API |
 | `/forgot-password` | `routes/forgot-password.tsx` | ✅ Done (UI only)   | Not wired to API                         |
 | `/reset-password`  | `routes/reset-password.tsx`  | ✅ Done (UI only)   | Not wired to API                         |
 | `/app`             | `routes/app.tsx`             | ✅ Done             | App shell — sidebar + header layout      |
@@ -79,6 +79,7 @@ File: `client/.env`
 | Decision                            | Rationale                                                                                                                 |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | React Router DOM only               | TanStack Router and TanStack Start were removed so the client has a single routing system and a standard Vite entry point |
+| Auth pages live in `src/pages`      | Login and register are route-level screens, so React Router imports them from `src/pages`; shared auth shell lives in `src/layout/auth-layout.tsx` |
 | Mock data in `src/lib/mock/data.ts` | Unblocks UI development before the API is ready; remove once API is wired                                                 |
 | shadcn/ui as component library      | Unstyled primitives with full ownership — no version lock-in                                                              |
 

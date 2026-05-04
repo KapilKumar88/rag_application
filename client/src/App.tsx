@@ -2,8 +2,8 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "@/routes/app";
 
-const LoginPage = lazy(() => import("@/routes/login"));
-const RegisterPage = lazy(() => import("@/routes/register"));
+const LoginPage = lazy(() => import("@/pages/login"));
+const RegisterPage = lazy(() => import("@/pages/register"));
 const ForgotPasswordPage = lazy(() => import("@/routes/forgot-password"));
 const ResetPasswordPage = lazy(() => import("@/routes/reset-password"));
 const ChatPage = lazy(() => import("@/routes/app.chat"));

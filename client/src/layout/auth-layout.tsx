@@ -5,12 +5,12 @@ export function AuthLayout({
   subtitle,
   children,
   footer,
-}: {
+}: Readonly<{
   title: string;
   subtitle?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
-}) {
+}>) {
   return (
     <div className="auth-bg relative flex min-h-screen items-center justify-center px-4 py-10">
       <div className="dot-grid pointer-events-none absolute inset-0 opacity-40" aria-hidden />
