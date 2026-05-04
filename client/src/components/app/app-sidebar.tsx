@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useLocation } from "react-router-dom";
 import { MessageSquare, FileText, BarChart3, Settings, LogOut, Sparkles } from "lucide-react";
 import {
   Sidebar,
@@ -30,7 +30,8 @@ const items = [
 ];
 
 export function AppSidebar() {
-  const path = useRouterState({ select: (s) => s.location.pathname });
+  const { pathname } = useLocation();
+  const path = pathname;
   const isActive = (url: string) => path === url || path.startsWith(url + "/");
 
   return (
@@ -69,10 +70,14 @@ export function AppSidebar() {
           <DropdownMenuTrigger asChild>
             <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-sidebar-accent">
               <Avatar className="h-8 w-8 shrink-0">
-                <AvatarFallback className="bg-primary text-primary-foreground text-xs">AL</AvatarFallback>
+                <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                  AL
+                </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-                <div className="truncate text-sm font-medium text-sidebar-foreground">Ada Lovelace</div>
+                <div className="truncate text-sm font-medium text-sidebar-foreground">
+                  Ada Lovelace
+                </div>
                 <div className="truncate text-xs text-sidebar-foreground/60">ada@company.com</div>
               </div>
             </button>

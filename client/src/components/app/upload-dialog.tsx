@@ -37,7 +37,9 @@ export function UploadDialog({ children }: { children: React.ReactNode }) {
     const tick = () => {
       p += Math.random() * 22 + 8;
       if (p >= 100) {
-        setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, progress: 100, done: true } : f)));
+        setFiles((prev) =>
+          prev.map((f) => (f.id === id ? { ...f, progress: 100, done: true } : f)),
+        );
         toast.success("Document uploaded", { description: "Indexing has started." });
         return;
       }
@@ -67,7 +69,9 @@ export function UploadDialog({ children }: { children: React.ReactNode }) {
             handleFiles(e.dataTransfer.files);
           }}
           className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
-            dragOver ? "border-primary bg-accent/40" : "border-border hover:border-primary/60 hover:bg-muted/40"
+            dragOver
+              ? "border-primary bg-accent/40"
+              : "border-border hover:border-primary/60 hover:bg-muted/40"
           }`}
         >
           <span className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-accent text-accent-foreground">

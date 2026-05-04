@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "react-router-dom";
 import {
   Area,
   AreaChart,
@@ -22,17 +22,7 @@ import {
 } from "@/components/ui/table";
 import { mockChats, mockDocuments, tokensByChat, tokensByDay } from "@/lib/mock/data";
 
-export const Route = createFileRoute("/app/usage")({
-  head: () => ({
-    meta: [
-      { title: "Usage Stats — RAG Assistant" },
-      { name: "description", content: "Track your token usage, chats and indexed documents." },
-    ],
-  }),
-  component: UsagePage,
-});
-
-function UsagePage() {
+export default function UsagePage() {
   const totalTokens = tokensByDay.reduce((a, d) => a + d.tokens, 0);
   const todayTokens = tokensByDay[tokensByDay.length - 1].tokens;
 
@@ -44,10 +34,30 @@ function UsagePage() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total tokens" value={totalTokens.toLocaleString()} icon={Coins} delta="+12.4%" />
-        <StatCard label="Tokens today" value={todayTokens.toLocaleString()} icon={TrendingUp} delta="+3.1%" />
-        <StatCard label="Total chats" value={String(mockChats.length)} icon={MessageSquare} delta="+2 this week" />
-        <StatCard label="Documents" value={String(mockDocuments.length)} icon={FileText} delta="+1 this week" />
+        <StatCard
+          label="Total tokens"
+          value={totalTokens.toLocaleString()}
+          icon={Coins}
+          delta="+12.4%"
+        />
+        <StatCard
+          label="Tokens today"
+          value={todayTokens.toLocaleString()}
+          icon={TrendingUp}
+          delta="+3.1%"
+        />
+        <StatCard
+          label="Total chats"
+          value={String(mockChats.length)}
+          icon={MessageSquare}
+          delta="+2 this week"
+        />
+        <StatCard
+          label="Documents"
+          value={String(mockDocuments.length)}
+          icon={FileText}
+          delta="+1 this week"
+        />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
@@ -68,8 +78,17 @@ function UsagePage() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-                <YAxis tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
+                <XAxis
+                  dataKey="day"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                />
                 <Tooltip
                   contentStyle={{
                     background: "var(--popover)",
@@ -78,7 +97,13 @@ function UsagePage() {
                     fontSize: 12,
                   }}
                 />
-                <Area type="monotone" dataKey="tokens" stroke="var(--primary)" fill="url(#g1)" strokeWidth={2} />
+                <Area
+                  type="monotone"
+                  dataKey="tokens"
+                  stroke="var(--primary)"
+                  fill="url(#g1)"
+                  strokeWidth={2}
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -91,10 +116,26 @@ function UsagePage() {
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={tokensByChat} layout="vertical" margin={{ top: 0, right: 10, left: 0, bottom: 0 }}>
+              <BarChart
+                data={tokensByChat}
+                layout="vertical"
+                margin={{ top: 0, right: 10, left: 0, bottom: 0 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-                <XAxis type="number" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-                <YAxis dataKey="name" type="category" width={100} tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} />
+                <XAxis
+                  type="number"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                />
+                <YAxis
+                  dataKey="name"
+                  type="category"
+                  width={100}
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+                />
                 <Tooltip
                   contentStyle={{
                     background: "var(--popover)",
@@ -116,7 +157,10 @@ function UsagePage() {
             <h3 className="text-sm font-semibold text-foreground">Chat history</h3>
             <p className="text-xs text-muted-foreground">All conversations and their token usage</p>
           </div>
-          <Link to="/app/chat" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+          <Link
+            to="/app/chat"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
             View chats <ArrowUpRight className="h-3 w-3" />
           </Link>
         </div>
@@ -133,9 +177,15 @@ function UsagePage() {
             {mockChats.map((c) => (
               <TableRow key={c.id}>
                 <TableCell className="font-medium">{c.title}</TableCell>
-                <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">{c.updatedAt}</TableCell>
-                <TableCell className="text-right tabular-nums">{c.tokens.toLocaleString()}</TableCell>
-                <TableCell className="hidden md:table-cell text-right tabular-nums">{c.refs}</TableCell>
+                <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">
+                  {c.updatedAt}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {c.tokens.toLocaleString()}
+                </TableCell>
+                <TableCell className="hidden md:table-cell text-right tabular-nums">
+                  {c.refs}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -160,8 +210,12 @@ function StatCard({
     <Card className="p-5">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">{value}</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {label}
+          </p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            {value}
+          </p>
           {delta && <p className="mt-1 text-xs text-success">{delta}</p>}
         </div>
         <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-foreground">

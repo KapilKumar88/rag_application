@@ -13,7 +13,8 @@
 **Purpose:** Users upload documents and ask questions about them via an AI-powered chat interface. The backend retrieves relevant document chunks and generates grounded answers using an LLM.
 
 **Monorepo structure:**
-- `client/` — React frontend (Vite + TanStack Router + TypeScript)
+
+- `client/` — React frontend (Vite + React Router DOM + TypeScript)
 - `server/` — NestJS backend (TypeScript)
 - `project-context/` — Architecture guides and project reference
 
@@ -21,20 +22,20 @@
 
 ## 2. Quick Links
 
-| Resource | Path |
-|---|---|
-| Full tech stack | `project-context/TECH-STACK.md` |
-| Client details (routes, status, env, pitfalls) | `project-context/CLIENT.MD` |
-| Server details (routes, status, env, pitfalls) | `project-context/SERVER.MD` |
-| Client architecture guide | `project-context/architecture/CLIENT_STRUCTURE_GUIDE.md` |
-| Server architecture guide | `project-context/architecture/SERVER_STRUCTURE_GUIDE.md` |
+| Resource                                       | Path                                                     |
+| ---------------------------------------------- | -------------------------------------------------------- |
+| Full tech stack                                | `project-context/TECH-STACK.md`                          |
+| Client details (routes, status, env, pitfalls) | `project-context/CLIENT.MD`                              |
+| Server details (routes, status, env, pitfalls) | `project-context/SERVER.MD`                              |
+| Client architecture guide                      | `project-context/architecture/CLIENT_STRUCTURE_GUIDE.md` |
+| Server architecture guide                      | `project-context/architecture/SERVER_STRUCTURE_GUIDE.md` |
 
 ---
 
 ## 3. High-Level Architecture
 
 ```
-Browser (React + TanStack Router)
+Browser (React + React Router DOM)
     │
     │  HTTPS / WebSocket
     ▼
@@ -52,16 +53,16 @@ NestJS API  (/api/v1/*)
 
 > Record **why** a decision was made, not just what it is. This prevents revisiting settled debates.
 
-| Decision | Rationale |
-|---|---|
-| TanStack Router over React Router | File-based routing, type-safe route params and loaders out of the box |
-| Drizzle ORM over Prisma | Lighter weight, SQL-close syntax, no code generation step |
-| Zod for API validation | Single schema is the source of both runtime validation and TypeScript types |
-| BullMQ for document processing | Ingestion (chunking + embedding) is slow and async — must not block HTTP responses |
-| Repository layer in NestJS | Keeps services free of raw DB queries; simplifies unit testing |
-| Versioned API (`/api/v1/`) | Allows non-breaking changes when introducing breaking API updates later |
+| Decision                                                | Rationale                                                                                                                                                                   |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React Router DOM for client routing                     | The client uses a standard Vite React entry with React Router DOM. TanStack Router and TanStack Start were removed to avoid maintaining two routing systems.                |
+| Drizzle ORM over Prisma                                 | Lighter weight, SQL-close syntax, no code generation step                                                                                                                   |
+| Zod for API validation                                  | Single schema is the source of both runtime validation and TypeScript types                                                                                                 |
+| BullMQ for document processing                          | Ingestion (chunking + embedding) is slow and async — must not block HTTP responses                                                                                          |
+| Repository layer in NestJS                              | Keeps services free of raw DB queries; simplifies unit testing                                                                                                              |
+| Versioned API (`/api/v1/`)                              | Allows non-breaking changes when introducing breaking API updates later                                                                                                     |
 | Initial auth uses database-backed opaque session tokens | Keeps register/login working with current dependencies while storing only hashed session tokens; JWT guards can be added later if the project standardizes on signed tokens |
-| Reusable Swagger response schema helpers | Keeps standard `success/message/data` envelopes consistent across endpoints and avoids duplicating common 400/422/500 response docs |
+| Reusable Swagger response schema helpers                | Keeps standard `success/message/data` envelopes consistent across endpoints and avoids duplicating common 400/422/500 response docs                                         |
 
 ---
 
@@ -71,6 +72,7 @@ NestJS API  (/api/v1/*)
 > This is the most valuable section in this file — it prevents repeating the same mistakes.
 
 ### Zod string email validator deprecation
+
 - **Area:** server
 - **What happened:** `z.string().email()` raised a TypeScript deprecation warning from Zod.
 - **Root cause:** Current Zod versions deprecate chained string format helpers like `.email()` in favor of top-level format schemas.
@@ -79,6 +81,7 @@ NestJS API  (/api/v1/*)
 **Entry format:**
 
 ### [Short title of the problem]
+
 - **Area:** client | server | infra | both
 - **What happened:** Brief description of the bug or time sink
 - **Root cause:** What actually caused it
@@ -109,17 +112,17 @@ cd client && bun install && bun run dev
 
 > Full rules are in `AGENTS.md`. This is a condensed cheat sheet for AI agents and developers.
 
-| Rule | Detail |
-|---|---|
-| No `any` type | Always define `interface`, `type`, or `enum` |
-| No direct env access | Use typed config modules (`src/config/`) on both sides |
-| No API calls in components | Use service files (`src/services/`) |
-| No DB queries in services | Use repository files (`<domain>.repository.ts`) |
-| Transactions required | Any multi-step DB write must use `db.transaction()` |
-| Validate all inputs | Zod schema on every API endpoint |
-| Document all endpoints | Swagger with every possible status code |
-| Server state | TanStack Query only |
-| Client UI state | Zustand only |
-| Code splitting | `React.lazy` + `Suspense` for routes and heavy components |
-| Optional chaining | Use `?.` when accessing potentially null/undefined properties |
-| Small focused files | One responsibility per file; no large monolithic files |
+| Rule                       | Detail                                                        |
+| -------------------------- | ------------------------------------------------------------- |
+| No `any` type              | Always define `interface`, `type`, or `enum`                  |
+| No direct env access       | Use typed config modules (`src/config/`) on both sides        |
+| No API calls in components | Use service files (`src/services/`)                           |
+| No DB queries in services  | Use repository files (`<domain>.repository.ts`)               |
+| Transactions required      | Any multi-step DB write must use `db.transaction()`           |
+| Validate all inputs        | Zod schema on every API endpoint                              |
+| Document all endpoints     | Swagger with every possible status code                       |
+| Server state               | TanStack Query only                                           |
+| Client UI state            | Zustand only                                                  |
+| Code splitting             | `React.lazy` + `Suspense` for routes and heavy components     |
+| Optional chaining          | Use `?.` when accessing potentially null/undefined properties |
+| Small focused files        | One responsibility per file; no large monolithic files        |

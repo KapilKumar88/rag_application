@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Link } from "react-router-dom";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (

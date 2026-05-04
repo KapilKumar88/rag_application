@@ -1,14 +1,5 @@
 import * as React from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import {
-  Send,
-  Sparkles,
-  Plus,
-  Copy,
-  RotateCcw,
-  FileText,
-  MessageSquarePlus,
-} from "lucide-react";
+import { Send, Sparkles, Plus, Copy, RotateCcw, FileText, MessageSquarePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -18,17 +9,7 @@ import { Markdown } from "@/components/chat/markdown";
 import { mockChats, mockMessages, suggestedPrompts, type Message } from "@/lib/mock/data";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/app/chat")({
-  head: () => ({
-    meta: [
-      { title: "Chat — RAG Assistant" },
-      { name: "description", content: "Ask questions about your uploaded documents." },
-    ],
-  }),
-  component: ChatPage,
-});
-
-function ChatPage() {
+export default function ChatPage() {
   const [activeChat, setActiveChat] = React.useState<string | null>("c1");
   const [messages, setMessages] = React.useState<Message[]>(mockMessages);
   const [input, setInput] = React.useState("");
@@ -158,7 +139,12 @@ function ChatPage() {
                   <Sparkles className="h-3 w-3" />
                   gpt-4o-mini · Tokens used: {totalTokens.toLocaleString()}
                 </div>
-                <Button size="sm" onClick={() => send()} disabled={!input.trim() || thinking} className="gap-1.5">
+                <Button
+                  size="sm"
+                  onClick={() => send()}
+                  disabled={!input.trim() || thinking}
+                  className="gap-1.5"
+                >
                   <Send className="h-3.5 w-3.5" /> Send
                 </Button>
               </div>
@@ -179,12 +165,18 @@ function MessageRow({ message }: { message: Message }) {
     <div className={`group flex gap-3 ${isUser ? "flex-row-reverse" : ""}`}>
       <Avatar className="h-8 w-8 shrink-0">
         <AvatarFallback
-          className={isUser ? "bg-primary text-primary-foreground text-xs" : "bg-accent text-accent-foreground text-xs"}
+          className={
+            isUser
+              ? "bg-primary text-primary-foreground text-xs"
+              : "bg-accent text-accent-foreground text-xs"
+          }
         >
           {isUser ? "AL" : <Sparkles className="h-4 w-4" />}
         </AvatarFallback>
       </Avatar>
-      <div className={`max-w-[85%] space-y-2 ${isUser ? "items-end" : "items-start"} flex flex-col`}>
+      <div
+        className={`max-w-[85%] space-y-2 ${isUser ? "items-end" : "items-start"} flex flex-col`}
+      >
         <div
           className={`rounded-2xl px-4 py-2.5 text-sm ${
             isUser
@@ -192,7 +184,11 @@ function MessageRow({ message }: { message: Message }) {
               : "border border-border bg-card text-card-foreground"
           }`}
         >
-          {isUser ? <p className="whitespace-pre-wrap">{message.content}</p> : <Markdown>{message.content}</Markdown>}
+          {isUser ? (
+            <p className="whitespace-pre-wrap">{message.content}</p>
+          ) : (
+            <Markdown>{message.content}</Markdown>
+          )}
         </div>
         {message.sources && message.sources.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -218,7 +214,11 @@ function MessageRow({ message }: { message: Message }) {
             >
               <Copy className="h-3 w-3" /> Copy
             </Button>
-            <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs text-muted-foreground">
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 gap-1 px-2 text-xs text-muted-foreground"
+            >
               <RotateCcw className="h-3 w-3" /> Regenerate
             </Button>
           </div>
@@ -237,9 +237,18 @@ function ThinkingRow() {
         </AvatarFallback>
       </Avatar>
       <div className="flex items-center gap-1.5 rounded-2xl border border-border bg-card px-4 py-3">
-        <span className="thinking-dot h-1.5 w-1.5 rounded-full bg-muted-foreground" style={{ animationDelay: "0s" }} />
-        <span className="thinking-dot h-1.5 w-1.5 rounded-full bg-muted-foreground" style={{ animationDelay: "0.15s" }} />
-        <span className="thinking-dot h-1.5 w-1.5 rounded-full bg-muted-foreground" style={{ animationDelay: "0.3s" }} />
+        <span
+          className="thinking-dot h-1.5 w-1.5 rounded-full bg-muted-foreground"
+          style={{ animationDelay: "0s" }}
+        />
+        <span
+          className="thinking-dot h-1.5 w-1.5 rounded-full bg-muted-foreground"
+          style={{ animationDelay: "0.15s" }}
+        />
+        <span
+          className="thinking-dot h-1.5 w-1.5 rounded-full bg-muted-foreground"
+          style={{ animationDelay: "0.3s" }}
+        />
       </div>
     </div>
   );

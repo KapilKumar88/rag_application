@@ -1,5 +1,4 @@
 import * as React from "react";
-import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,22 +17,14 @@ import { useTheme } from "@/components/theme-provider";
 import { Sun, Moon, Monitor } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/app/settings")({
-  head: () => ({
-    meta: [
-      { title: "Settings — RAG Assistant" },
-      { name: "description", content: "Manage your profile, security and model preferences." },
-    ],
-  }),
-  component: SettingsPage,
-});
-
-function SettingsPage() {
+export default function SettingsPage() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-6">
         <h2 className="text-xl font-semibold tracking-tight text-foreground">Settings</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Manage your account and assistant preferences.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Manage your account and assistant preferences.
+        </p>
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
@@ -52,7 +43,9 @@ function SettingsPage() {
               <Avatar className="h-16 w-16">
                 <AvatarFallback className="bg-primary text-primary-foreground">AL</AvatarFallback>
               </Avatar>
-              <Button variant="outline" size="sm">Change avatar</Button>
+              <Button variant="outline" size="sm">
+                Change avatar
+              </Button>
             </div>
             <form
               className="mt-6 grid gap-4 sm:grid-cols-2"
@@ -166,7 +159,9 @@ function ModelSettings() {
             <span className="text-sm tabular-nums text-muted-foreground">{topK[0]}</span>
           </div>
           <Slider value={topK} onValueChange={setTopK} min={1} max={20} step={1} />
-          <p className="text-xs text-muted-foreground">Number of document chunks retrieved per query.</p>
+          <p className="text-xs text-muted-foreground">
+            Number of document chunks retrieved per query.
+          </p>
         </div>
 
         <div className="space-y-2">

@@ -1,4 +1,4 @@
-import { useRouterState } from "@tanstack/react-router";
+import { useLocation } from "react-router-dom";
 import { Search, Upload } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
@@ -15,7 +15,8 @@ const TITLES: Record<string, string> = {
 };
 
 export function AppHeader() {
-  const path = useRouterState({ select: (s) => s.location.pathname });
+  const { pathname } = useLocation();
+  const path = pathname;
   const title = TITLES[path] ?? "Workspace";
 
   return (
@@ -26,10 +27,7 @@ export function AppHeader() {
       <div className="ml-auto flex items-center gap-2">
         <div className="relative hidden md:block">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search..."
-            className="h-9 w-64 pl-8 pr-12"
-          />
+          <Input placeholder="Search..." className="h-9 w-64 pl-8 pr-12" />
           <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 select-none items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground sm:inline-flex">
             ⌘K
           </kbd>

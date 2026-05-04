@@ -1,5 +1,4 @@
 import * as React from "react";
-import { createFileRoute } from "@tanstack/react-router";
 import {
   FileText,
   FileSpreadsheet,
@@ -43,17 +42,7 @@ import { UploadDialog } from "@/components/app/upload-dialog";
 import { mockDocuments, type DocStatus, type DocType } from "@/lib/mock/data";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/app/documents")({
-  head: () => ({
-    meta: [
-      { title: "Documents — RAG Assistant" },
-      { name: "description", content: "Upload and manage the documents your assistant can search." },
-    ],
-  }),
-  component: DocumentsPage,
-});
-
-function DocumentsPage() {
+export default function DocumentsPage() {
   const [docs, setDocs] = React.useState(mockDocuments);
   const [query, setQuery] = React.useState("");
   const [status, setStatus] = React.useState<"all" | DocStatus>("all");
@@ -79,7 +68,8 @@ function DocumentsPage() {
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-foreground">Your documents</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {docs.length} files · {docs.reduce((a, d) => a + d.tokens, 0).toLocaleString()} tokens indexed
+            {docs.length} files · {docs.reduce((a, d) => a + d.tokens, 0).toLocaleString()} tokens
+            indexed
           </p>
         </div>
         <UploadDialog>
@@ -151,8 +141,12 @@ function DocumentsPage() {
                   <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
                     {d.tokens ? d.tokens.toLocaleString() : "—"}
                   </TableCell>
-                  <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">{d.size}</TableCell>
-                  <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">{d.uploadedAt}</TableCell>
+                  <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
+                    {d.size}
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
+                    {d.uploadedAt}
+                  </TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -185,8 +179,7 @@ function DocumentsPage() {
 }
 
 function FileIcon({ type }: { type: DocType }) {
-  const Cmp =
-    type === "csv" ? FileSpreadsheet : type === "md" ? FileCode : FileText;
+  const Cmp = type === "csv" ? FileSpreadsheet : type === "md" ? FileCode : FileText;
   const tone =
     type === "pdf"
       ? "bg-red-500/10 text-red-600 dark:text-red-400"
@@ -211,12 +204,18 @@ function StatusBadge({ status }: { status: DocStatus }) {
     );
   if (status === "Processing")
     return (
-      <Badge variant="outline" className="gap-1 border-warning/30 bg-warning/10 text-warning-foreground">
+      <Badge
+        variant="outline"
+        className="gap-1 border-warning/30 bg-warning/10 text-warning-foreground"
+      >
         <Loader2 className="h-3 w-3 animate-spin" /> Processing
       </Badge>
     );
   return (
-    <Badge variant="outline" className="gap-1 border-destructive/30 bg-destructive/10 text-destructive">
+    <Badge
+      variant="outline"
+      className="gap-1 border-destructive/30 bg-destructive/10 text-destructive"
+    >
       <XCircle className="h-3 w-3" /> Failed
     </Badge>
   );
@@ -230,7 +229,8 @@ function EmptyDocs() {
       </div>
       <h3 className="text-base font-semibold text-foreground">No documents yet</h3>
       <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-        Upload PDFs, Word docs, spreadsheets or markdown — your assistant will index them automatically.
+        Upload PDFs, Word docs, spreadsheets or markdown — your assistant will index them
+        automatically.
       </p>
       <UploadDialog>
         <Button className="mt-5 gap-1.5">

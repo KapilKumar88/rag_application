@@ -1,21 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "react-router-dom";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/register")({
-  head: () => ({
-    meta: [
-      { title: "Create account — RAG Assistant" },
-      { name: "description", content: "Create a new RAG Assistant account." },
-    ],
-  }),
-  component: RegisterPage,
-});
-
-function RegisterPage() {
+export default function RegisterPage() {
   const navigate = useNavigate();
   return (
     <AuthLayout
@@ -35,7 +25,7 @@ function RegisterPage() {
         onSubmit={(e) => {
           e.preventDefault();
           toast.success("Account created", { description: "Welcome to RAG Assistant." });
-          navigate({ to: "/app/chat" });
+          navigate("/app/chat");
         }}
       >
         <div className="space-y-1.5">
@@ -44,15 +34,33 @@ function RegisterPage() {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" placeholder="you@company.com" required autoComplete="email" />
+          <Input
+            id="email"
+            type="email"
+            placeholder="you@company.com"
+            required
+            autoComplete="email"
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="password">Password</Label>
-          <Input id="password" type="password" placeholder="At least 8 characters" required autoComplete="new-password" />
+          <Input
+            id="password"
+            type="password"
+            placeholder="At least 8 characters"
+            required
+            autoComplete="new-password"
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="confirm">Confirm password</Label>
-          <Input id="confirm" type="password" placeholder="Repeat password" required autoComplete="new-password" />
+          <Input
+            id="confirm"
+            type="password"
+            placeholder="Repeat password"
+            required
+            autoComplete="new-password"
+          />
         </div>
         <Button type="submit" className="w-full">
           Create account

@@ -13,14 +13,86 @@ export type Document = {
 };
 
 export const mockDocuments: Document[] = [
-  { id: "d1", name: "employee-policy.pdf", type: "pdf", size: "2.4 MB", uploadedAt: "2026-04-28", status: "Indexed", chunks: 142, tokens: 38_420 },
-  { id: "d2", name: "onboarding-guide.pdf", type: "pdf", size: "1.1 MB", uploadedAt: "2026-04-27", status: "Indexed", chunks: 78, tokens: 21_010 },
-  { id: "d3", name: "engineering-handbook.docx", type: "docx", size: "812 KB", uploadedAt: "2026-04-26", status: "Indexed", chunks: 96, tokens: 26_540 },
-  { id: "d4", name: "q1-financials.csv", type: "csv", size: "318 KB", uploadedAt: "2026-04-25", status: "Indexed", chunks: 24, tokens: 6_120 },
-  { id: "d5", name: "security-checklist.md", type: "md", size: "42 KB", uploadedAt: "2026-04-24", status: "Indexed", chunks: 18, tokens: 4_280 },
-  { id: "d6", name: "product-roadmap-2026.pdf", type: "pdf", size: "3.7 MB", uploadedAt: "2026-04-22", status: "Processing", chunks: 0, tokens: 0 },
-  { id: "d7", name: "customer-interviews.txt", type: "txt", size: "186 KB", uploadedAt: "2026-04-20", status: "Indexed", chunks: 32, tokens: 9_840 },
-  { id: "d8", name: "legacy-export.pdf", type: "pdf", size: "5.2 MB", uploadedAt: "2026-04-15", status: "Failed", chunks: 0, tokens: 0 },
+  {
+    id: "d1",
+    name: "employee-policy.pdf",
+    type: "pdf",
+    size: "2.4 MB",
+    uploadedAt: "2026-04-28",
+    status: "Indexed",
+    chunks: 142,
+    tokens: 38_420,
+  },
+  {
+    id: "d2",
+    name: "onboarding-guide.pdf",
+    type: "pdf",
+    size: "1.1 MB",
+    uploadedAt: "2026-04-27",
+    status: "Indexed",
+    chunks: 78,
+    tokens: 21_010,
+  },
+  {
+    id: "d3",
+    name: "engineering-handbook.docx",
+    type: "docx",
+    size: "812 KB",
+    uploadedAt: "2026-04-26",
+    status: "Indexed",
+    chunks: 96,
+    tokens: 26_540,
+  },
+  {
+    id: "d4",
+    name: "q1-financials.csv",
+    type: "csv",
+    size: "318 KB",
+    uploadedAt: "2026-04-25",
+    status: "Indexed",
+    chunks: 24,
+    tokens: 6_120,
+  },
+  {
+    id: "d5",
+    name: "security-checklist.md",
+    type: "md",
+    size: "42 KB",
+    uploadedAt: "2026-04-24",
+    status: "Indexed",
+    chunks: 18,
+    tokens: 4_280,
+  },
+  {
+    id: "d6",
+    name: "product-roadmap-2026.pdf",
+    type: "pdf",
+    size: "3.7 MB",
+    uploadedAt: "2026-04-22",
+    status: "Processing",
+    chunks: 0,
+    tokens: 0,
+  },
+  {
+    id: "d7",
+    name: "customer-interviews.txt",
+    type: "txt",
+    size: "186 KB",
+    uploadedAt: "2026-04-20",
+    status: "Indexed",
+    chunks: 32,
+    tokens: 9_840,
+  },
+  {
+    id: "d8",
+    name: "legacy-export.pdf",
+    type: "pdf",
+    size: "5.2 MB",
+    uploadedAt: "2026-04-15",
+    status: "Failed",
+    chunks: 0,
+    tokens: 0,
+  },
 ];
 
 export type ChatSummary = {
@@ -32,8 +104,20 @@ export type ChatSummary = {
 };
 
 export const mockChats: ChatSummary[] = [
-  { id: "c1", title: "Parental leave policy questions", updatedAt: "2h ago", tokens: 2_430, refs: 2 },
-  { id: "c2", title: "How do we onboard a new engineer?", updatedAt: "Yesterday", tokens: 4_120, refs: 3 },
+  {
+    id: "c1",
+    title: "Parental leave policy questions",
+    updatedAt: "2h ago",
+    tokens: 2_430,
+    refs: 2,
+  },
+  {
+    id: "c2",
+    title: "How do we onboard a new engineer?",
+    updatedAt: "Yesterday",
+    tokens: 4_120,
+    refs: 3,
+  },
   { id: "c3", title: "Q1 revenue breakdown", updatedAt: "2d ago", tokens: 1_840, refs: 1 },
   { id: "c4", title: "Security review checklist", updatedAt: "3d ago", tokens: 3_210, refs: 2 },
   { id: "c5", title: "Customer pain points summary", updatedAt: "5d ago", tokens: 5_640, refs: 4 },
@@ -99,4 +183,7 @@ export const tokensByDay = [
   { day: "May 04", tokens: 6200 },
 ];
 
-export const tokensByChat = mockChats.map((c) => ({ name: c.title.slice(0, 24), tokens: c.tokens }));
+export const tokensByChat = mockChats.map((c) => ({
+  name: c.title.slice(0, 24),
+  tokens: c.tokens,
+}));

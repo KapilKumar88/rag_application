@@ -1,21 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "react-router-dom";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/reset-password")({
-  head: () => ({
-    meta: [
-      { title: "Reset password — RAG Assistant" },
-      { name: "description", content: "Set a new password for your RAG Assistant account." },
-    ],
-  }),
-  component: ResetPasswordPage,
-});
-
-function ResetPasswordPage() {
+export default function ResetPasswordPage() {
   const navigate = useNavigate();
   return (
     <AuthLayout
@@ -31,8 +21,10 @@ function ResetPasswordPage() {
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          toast.success("Password updated", { description: "You can now sign in with your new password." });
-          navigate({ to: "/login" });
+          toast.success("Password updated", {
+            description: "You can now sign in with your new password.",
+          });
+          navigate("/login");
         }}
       >
         <div className="space-y-1.5">
