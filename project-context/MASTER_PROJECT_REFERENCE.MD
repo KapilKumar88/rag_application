@@ -60,6 +60,8 @@ NestJS API  (/api/v1/*)
 | BullMQ for document processing | Ingestion (chunking + embedding) is slow and async — must not block HTTP responses |
 | Repository layer in NestJS | Keeps services free of raw DB queries; simplifies unit testing |
 | Versioned API (`/api/v1/`) | Allows non-breaking changes when introducing breaking API updates later |
+| Initial auth uses database-backed opaque session tokens | Keeps register/login working with current dependencies while storing only hashed session tokens; JWT guards can be added later if the project standardizes on signed tokens |
+| Reusable Swagger response schema helpers | Keeps standard `success/message/data` envelopes consistent across endpoints and avoids duplicating common 400/422/500 response docs |
 
 ---
 
@@ -68,7 +70,11 @@ NestJS API  (/api/v1/*)
 > **Update this section whenever something costs significant debugging time.**
 > This is the most valuable section in this file — it prevents repeating the same mistakes.
 
-_No pitfalls recorded yet. Add entries as the project progresses._
+### Zod string email validator deprecation
+- **Area:** server
+- **What happened:** `z.string().email()` raised a TypeScript deprecation warning from Zod.
+- **Root cause:** Current Zod versions deprecate chained string format helpers like `.email()` in favor of top-level format schemas.
+- **Fix / Prevention:** Use `z.email()` for email validation, then chain constraints such as `.max(320).toLowerCase()` as needed.
 
 **Entry format:**
 

@@ -15,7 +15,7 @@
 | Database | PostgreSQL |
 | ORM | Drizzle ORM |
 | Validation | Zod |
-| Auth | JWT |
+| Auth | Database-backed opaque session tokens initially; JWT guard planned |
 | Cache / Pub-Sub | Redis |
 | Queues | BullMQ |
 | Real-time | Socket.io |
@@ -32,8 +32,7 @@ File: `server/.env`
 | `PORT` | Server port (default: `3000`) |
 | `DATABASE_URL` | PostgreSQL connection string |
 | `REDIS_URL` | Redis connection string |
-| `JWT_SECRET` | JWT signing secret (keep strong, rotate in prod) |
-| `JWT_EXPIRES_IN` | JWT expiry duration (e.g. `7d`) |
+| `SWAGGER_ENABLED` | Enables Swagger docs at `/api/docs` (default: `true`) |
 
 > **Rule:** Never access `process.env` directly in application code. Always go through Nest's typed `ConfigService`.
 > Startup env validation is handled by `ConfigModule.forRoot({ validate })` using Zod in `src/config/validate-env/index.ts`.
@@ -50,8 +49,8 @@ Base prefix: `/api/v1/`
 
 | Method | Path | Auth | Status | Description |
 |---|---|---|---|---|
-| POST | `/api/v1/auth/register` | Public | ⬜ Pending | Register a new user |
-| POST | `/api/v1/auth/login` | Public | ⬜ Pending | Login and receive JWT |
+| POST | `/api/v1/auth/register` | Public | ✅ Done | Register a new user and receive an access token |
+| POST | `/api/v1/auth/login` | Public | ✅ Done | Login and receive an access token |
 | POST | `/api/v1/auth/forgot-password` | Public | ⬜ Pending | Request password reset email |
 | POST | `/api/v1/auth/reset-password` | Public | ⬜ Pending | Reset password via token |
 | GET | `/api/v1/auth/me` | JWT | ⬜ Pending | Get current authenticated user |
@@ -88,7 +87,8 @@ Base prefix: `/api/v1/`
 | Table | Schema File | Status |
 |---|---|---|
 | Schema aggregate | `src/database/schemas/index.ts` | ✅ Done |
-| `users` | `src/database/schemas/users.schema.ts` | ⬜ Pending |
+| `users` | `src/database/schemas/users.schema.ts` | ✅ Done |
+| `user_sessions` | `src/database/schemas/user-sessions.schema.ts` | ✅ Done |
 | `documents` | `src/database/schemas/documents.schema.ts` | ⬜ Pending |
 | `document_chunks` | `src/database/schemas/document-chunks.schema.ts` | ⬜ Pending |
 | `conversations` | `src/database/schemas/conversations.schema.ts` | ⬜ Pending |
@@ -104,7 +104,7 @@ Base prefix: `/api/v1/`
 | Config module (`src/config/`) | ✅ Done | Nest `ConfigModule` + Zod startup validation for `PORT` and `DATABASE_URL` |
 | Database connection (Drizzle) | ✅ Done | PostgreSQL via `drizzle-orm/node-postgres` |
 | Database service | ✅ Done | `src/services/database/` exposes typed Drizzle instance and closes pg pool on shutdown |
-| Auth module (register / login / JWT) | ⬜ Pending | |
+| Auth module (register / login) | ✅ Done | Uses scrypt password hashes and hashed opaque session tokens |
 | JWT guard + `@Public()` decorator | ⬜ Pending | |
 | Document upload endpoint | ⬜ Pending | File storage strategy TBD |
 | Document ingestion queue (BullMQ) | ⬜ Pending | Chunking + embedding |
@@ -113,7 +113,7 @@ Base prefix: `/api/v1/`
 | Real-time streaming (Socket.io) | ⬜ Pending | Stream LLM response tokens |
 | Usage tracking | ⬜ Pending | |
 | Global exception filter | ⬜ Pending | Standardized error response shape |
-| Swagger setup | ⬜ Pending | `@nestjs/swagger` |
+| Swagger setup | ✅ Done | Docs mounted at `/api/docs` when enabled |
 | Health check endpoint | ⬜ Pending | DB + Redis ping |
 
 ---
@@ -127,6 +127,7 @@ Base prefix: `/api/v1/`
 | BullMQ for ingestion | Document processing (chunk, embed, store vectors) is slow — must be async |
 | Versioned API (`/api/v1/`) | Allows introducing breaking changes in `v2` without disrupting existing clients |
 | Global DatabaseModule | Makes the Drizzle connection available to repositories without repeating pool setup |
+| Opaque auth sessions before JWT guards | Register/login can ship with hashed database-backed tokens now; authorization guards can later validate sessions or be swapped to JWT once `@nestjs/jwt` is introduced |
 
 ---
 

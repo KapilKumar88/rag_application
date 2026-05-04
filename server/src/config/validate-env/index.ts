@@ -45,6 +45,7 @@ export const envSchema = z.object({
     ),
   CLIENT_URL: urlString.default('http://localhost:5173'),
   ALLOWED_ORIGINS: csvString.default(['http://localhost:5173']),
+  SWAGGER_ENABLED: z.coerce.boolean().default(true),
   DATABASE_URL: urlString,
 });
 
