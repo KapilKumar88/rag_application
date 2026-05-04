@@ -86,6 +86,9 @@ _No pitfalls recorded yet. Add entries as the project progresses._
 # Backend
 cd server && npm install && npm run start:dev
 
+# Database migrations
+cd server && npm run db:generate && npm run db:migrate
+
 # Frontend
 cd client && bun install && bun run dev
 ```

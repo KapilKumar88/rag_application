@@ -35,7 +35,8 @@ File: `server/.env`
 | `JWT_SECRET` | JWT signing secret (keep strong, rotate in prod) |
 | `JWT_EXPIRES_IN` | JWT expiry duration (e.g. `7d`) |
 
-> **Rule:** Never access `process.env` directly in application code. Always go through the typed config service in `src/config/`.
+> **Rule:** Never access `process.env` directly in application code. Always go through Nest's typed `ConfigService`.
+> Startup env validation is handled by `ConfigModule.forRoot({ validate })` using Zod in `src/config/validate-env/index.ts`.
 
 ---
 
@@ -86,6 +87,7 @@ Base prefix: `/api/v1/`
 
 | Table | Schema File | Status |
 |---|---|---|
+| Schema aggregate | `src/database/schemas/index.ts` | ✅ Done |
 | `users` | `src/database/schemas/users.schema.ts` | ⬜ Pending |
 | `documents` | `src/database/schemas/documents.schema.ts` | ⬜ Pending |
 | `document_chunks` | `src/database/schemas/document-chunks.schema.ts` | ⬜ Pending |
@@ -99,9 +101,9 @@ Base prefix: `/api/v1/`
 | Feature | Status | Notes |
 |---|---|---|
 | Project scaffold | ✅ Done | NestJS default setup |
-| Config module (`src/config/`) | ⬜ Pending | Typed env service |
-| Database connection (Drizzle) | ⬜ Pending | PostgreSQL + Drizzle ORM |
-| Database service | ⬜ Pending | `src/services/database/` |
+| Config module (`src/config/`) | ✅ Done | Nest `ConfigModule` + Zod startup validation for `PORT` and `DATABASE_URL` |
+| Database connection (Drizzle) | ✅ Done | PostgreSQL via `drizzle-orm/node-postgres` |
+| Database service | ✅ Done | `src/services/database/` exposes typed Drizzle instance and closes pg pool on shutdown |
 | Auth module (register / login / JWT) | ⬜ Pending | |
 | JWT guard + `@Public()` decorator | ⬜ Pending | |
 | Document upload endpoint | ⬜ Pending | File storage strategy TBD |
@@ -124,6 +126,7 @@ Base prefix: `/api/v1/`
 | Drizzle ORM | Lightweight, SQL-close, no build step or Prisma client generation |
 | BullMQ for ingestion | Document processing (chunk, embed, store vectors) is slow — must be async |
 | Versioned API (`/api/v1/`) | Allows introducing breaking changes in `v2` without disrupting existing clients |
+| Global DatabaseModule | Makes the Drizzle connection available to repositories without repeating pool setup |
 
 ---
 
