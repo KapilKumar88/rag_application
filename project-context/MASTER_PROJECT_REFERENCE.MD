@@ -1,0 +1,116 @@
+# Master Project Reference
+
+> **This is the single source of truth for the project.**
+> Read this before starting any task. Update it after any significant decision, architectural change, or time-consuming bug.
+> For side-specific details, see `CLIENT.MD` (frontend) and `SERVER.MD` (backend).
+
+---
+
+## 1. Project Overview
+
+**Name:** RAG Assistant
+**Type:** Retrieval-Augmented Generation (RAG) application
+**Purpose:** Users upload documents and ask questions about them via an AI-powered chat interface. The backend retrieves relevant document chunks and generates grounded answers using an LLM.
+
+**Monorepo structure:**
+- `client/` — React frontend (Vite + TanStack Router + TypeScript)
+- `server/` — NestJS backend (TypeScript)
+- `project-context/` — Architecture guides and project reference
+
+---
+
+## 2. Quick Links
+
+| Resource | Path |
+|---|---|
+| Full tech stack | `project-context/TECH-STACK.md` |
+| Client details (routes, status, env, pitfalls) | `project-context/CLIENT.MD` |
+| Server details (routes, status, env, pitfalls) | `project-context/SERVER.MD` |
+| Client architecture guide | `project-context/architecture/CLIENT_STRUCTURE_GUIDE.md` |
+| Server architecture guide | `project-context/architecture/SERVER_STRUCTURE_GUIDE.md` |
+
+---
+
+## 3. High-Level Architecture
+
+```
+Browser (React + TanStack Router)
+    │
+    │  HTTPS / WebSocket
+    ▼
+NestJS API  (/api/v1/*)
+    ├── PostgreSQL  (primary data store, via Drizzle ORM)
+    ├── Redis       (caching, pub-sub, BullMQ backing store)
+    ├── BullMQ      (async document ingestion queue)
+    ├── Socket.io   (real-time streaming of LLM responses)
+    └── LangChain   (document chunking, embedding, RAG retrieval)
+```
+
+---
+
+## 4. Key Architecture Decisions
+
+> Record **why** a decision was made, not just what it is. This prevents revisiting settled debates.
+
+| Decision | Rationale |
+|---|---|
+| TanStack Router over React Router | File-based routing, type-safe route params and loaders out of the box |
+| Drizzle ORM over Prisma | Lighter weight, SQL-close syntax, no code generation step |
+| Zod for API validation | Single schema is the source of both runtime validation and TypeScript types |
+| BullMQ for document processing | Ingestion (chunking + embedding) is slow and async — must not block HTTP responses |
+| Repository layer in NestJS | Keeps services free of raw DB queries; simplifies unit testing |
+| Versioned API (`/api/v1/`) | Allows non-breaking changes when introducing breaking API updates later |
+
+---
+
+## 5. Known Pitfalls & Lessons Learned
+
+> **Update this section whenever something costs significant debugging time.**
+> This is the most valuable section in this file — it prevents repeating the same mistakes.
+
+_No pitfalls recorded yet. Add entries as the project progresses._
+
+**Entry format:**
+
+### [Short title of the problem]
+- **Area:** client | server | infra | both
+- **What happened:** Brief description of the bug or time sink
+- **Root cause:** What actually caused it
+- **Fix / Prevention:** What to do differently next time
+
+---
+
+## 6. Development Setup
+
+```bash
+# Backend
+cd server && npm install && npm run start:dev
+
+# Frontend
+cd client && bun install && bun run dev
+```
+
+- Backend runs on `http://localhost:3000`
+- Frontend runs on `http://localhost:5173`
+- API prefix: `/api/v1/`
+
+---
+
+## 7. Coding Rules (Quick Reference)
+
+> Full rules are in `AGENTS.md`. This is a condensed cheat sheet for AI agents and developers.
+
+| Rule | Detail |
+|---|---|
+| No `any` type | Always define `interface`, `type`, or `enum` |
+| No direct env access | Use typed config modules (`src/config/`) on both sides |
+| No API calls in components | Use service files (`src/services/`) |
+| No DB queries in services | Use repository files (`<domain>.repository.ts`) |
+| Transactions required | Any multi-step DB write must use `db.transaction()` |
+| Validate all inputs | Zod schema on every API endpoint |
+| Document all endpoints | Swagger with every possible status code |
+| Server state | TanStack Query only |
+| Client UI state | Zustand only |
+| Code splitting | `React.lazy` + `Suspense` for routes and heavy components |
+| Optional chaining | Use `?.` when accessing potentially null/undefined properties |
+| Small focused files | One responsibility per file; no large monolithic files |
