@@ -27,10 +27,11 @@ File: `client/.env`
 
 | Variable            | Purpose                                             |
 | ------------------- | --------------------------------------------------- |
-| `VITE_API_BASE_URL` | Backend API base URL (e.g. `http://localhost:3000`) |
+| `VITE_API_BASE_URL` | Versioned backend API base URL (e.g. `http://localhost:3000/api/v1`) |
 | `VITE_APP_NAME`     | Application display name                            |
 
 > **Rule:** Never access `import.meta.env` directly in application code. Always go through `src/config/env.config.ts`.
+> Env validation runs before `npm run dev`, `npm run build`, and `npm run build:dev` through `scripts/validate-env.mjs`, then again at browser startup through `src/config/validate-env`.
 
 ---
 
@@ -39,8 +40,8 @@ File: `client/.env`
 | Route              | File                         | Status              | Notes                                    |
 | ------------------ | ---------------------------- | ------------------- | ---------------------------------------- |
 | `/`                | `src/App.tsx`                | ✅ Done             | Redirects to `/login`                    |
-| `/login`           | `pages/login.tsx`            | ✅ Done (UI only)   | React Router DOM route; not wired to API |
-| `/register`        | `pages/register.tsx`         | ✅ Done (UI only)   | React Router DOM route; not wired to API |
+| `/login`           | `pages/login.tsx`            | ✅ Done             | Uses TanStack Query mutation and auth service |
+| `/register`        | `pages/register.tsx`         | ✅ Done             | Uses TanStack Query mutation and auth service |
 | `/forgot-password` | `routes/forgot-password.tsx` | ✅ Done (UI only)   | Not wired to API                         |
 | `/reset-password`  | `routes/reset-password.tsx`  | ✅ Done (UI only)   | Not wired to API                         |
 | `/app`             | `routes/app.tsx`             | ✅ Done             | App shell — sidebar + header layout      |
@@ -63,9 +64,10 @@ File: `client/.env`
 | Usage page                          | ✅ Done    | Mock data only                         |
 | Settings page                       | ✅ Done    | Mock data only                         |
 | Auth guard / route protection       | ⬜ Pending |                                        |
-| Config module (`src/config/`)       | ⬜ Pending | Typed env wrapper needed               |
-| API client setup (`src/lib/`)       | ⬜ Pending | Axios instance with interceptors       |
-| Auth service + TanStack Query hooks | ⬜ Pending |                                        |
+| Config module (`src/config/`)       | ✅ Done    | Typed env and API config wrappers      |
+| API client setup (`src/lib/`)       | ✅ Done    | Fetch-based typed API client           |
+| Auth service + TanStack Query hooks | ✅ Done    | Login/register mutations wired         |
+| Auth form validation                | ✅ Done    | React Hook Form + Zod schemas          |
 | Chat — wire to real API             | ⬜ Pending | Including streaming via Socket.io      |
 | Documents — wire to real API        | ⬜ Pending | Upload + list + delete                 |
 | Usage — wire to real API            | ⬜ Pending |                                        |
@@ -82,6 +84,10 @@ File: `client/.env`
 | Auth pages live in `src/pages`      | Login and register are route-level screens, so React Router imports them from `src/pages`; shared auth shell lives in `src/layout/auth-layout.tsx` |
 | Mock data in `src/lib/mock/data.ts` | Unblocks UI development before the API is ready; remove once API is wired                                                 |
 | shadcn/ui as component library      | Unstyled primitives with full ownership — no version lock-in                                                              |
+| Fetch API client before Axios       | Keeps auth integration dependency-light while preserving a central service layer; add Axios later only if interceptors or richer request middleware are needed |
+| Auth session persistence service    | Login/register persist returned auth data in localStorage through `auth-session.service.ts`; route guards and a Zustand auth store can build on this later |
+| React Hook Form + Zod for auth forms | Keeps login/register form state local and validates inputs before API mutations are sent |
+| Zod validated client env config     | `env.config.ts` parses `import.meta.env` through `config/validate-env` so application code uses typed config only |
 
 ---
 
