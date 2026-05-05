@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { parseCsvString } from '../../common/helpers';
+import { LlmProvider } from '../llm.config';
 
 const urlString = z
   .string()
@@ -28,6 +29,18 @@ export const envSchema = z.object({
   ALLOWED_ORIGINS: originList.default(['http://localhost:5173']),
   SWAGGER_ENABLED: z.coerce.boolean().default(true),
   DATABASE_URL: urlString,
+  // LLM provider config
+  LLM_PROVIDER: z.enum(LlmProvider).default(LlmProvider.OLLAMA),
+
+  // ollama config
+  OLLAMA_BASE_URL: urlString.default('http://127.0.0.1:11434'),
+  OLLAMA_CHAT_MODEL: z.string().trim().min(1).default('llama3.1:8b'),
+  OLLAMA_REQUEST_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .min(1000)
+    .max(600000)
+    .default(120000),
 });
 
 export type AppEnvironment = z.infer<typeof envSchema>;

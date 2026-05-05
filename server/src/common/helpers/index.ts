@@ -19,3 +19,6 @@ export const parseCsvString = (value: string | null | undefined): string[] => {
 
   return parsedItems;
 };
+
+export { extractTextContent } from './message-content.helpers';
+export { isRecord } from './object.helpers';
