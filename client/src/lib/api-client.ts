@@ -1,4 +1,5 @@
 import apiConfig from "@/config/api.config";
+import { authSessionService } from "@/services/auth-session.service";
 import type { ApiErrorResponse } from "@/types/api.types";
 
 export class ApiClientError extends Error {
@@ -38,10 +39,12 @@ async function parseJsonResponse<TResponse>(response: Response): Promise<TRespon
 
 export const apiClient = {
   async request<TResponse>(path: string, options: RequestOptions = {}): Promise<TResponse> {
+    const accessToken = authSessionService.getAccessToken();
     const response = await fetch(buildUrl(path), {
       method: options.method ?? "GET",
       headers: {
         "Content-Type": "application/json",
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
       signal: options.signal,
@@ -49,6 +52,10 @@ export const apiClient = {
     const responseBody = await parseJsonResponse<TResponse | ApiErrorResponse>(response);
 
     if (!response.ok) {
+      if (response.status === 401) {
+        authSessionService.clear();
+      }
+
       const errorResponse =
         typeof responseBody === "object" && responseBody !== null
           ? (responseBody as ApiErrorResponse)
