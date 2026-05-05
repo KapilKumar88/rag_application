@@ -97,6 +97,18 @@ export class AuthService {
     };
   }
 
+  async validateSessionToken(token: string): Promise<AuthUserResponse | null> {
+    const tokenHash = this.hashToken(token);
+    const user =
+      await this.authRepository.findUserByActiveSessionTokenHash(tokenHash);
+
+    if (!user) {
+      return null;
+    }
+
+    return this.toAuthUser(user);
+  }
+
   private async createSessionToken(userId: string): Promise<{
     accessToken: string;
     expiresAt: string;

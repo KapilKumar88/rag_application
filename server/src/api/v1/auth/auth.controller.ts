@@ -1,6 +1,14 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBody,
+  ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiOkResponse,
@@ -15,12 +23,15 @@ import {
   apiErrorResponseSchema,
   apiSuccessResponseSchema,
 } from '../../../common/swagger/api-response-schemas';
+import { CurrentUser } from '../../../guard/decorators/current-user.decorator';
+import { Public } from '../../../guard/decorators/public.decorator';
 import { AuthService } from './auth.service';
 import { loginSchema } from './dto/login.dto';
 import { registerSchema } from './dto/register.dto';
 
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
+import type { AuthUserResponse } from '../../../types/auth-response.types';
 import type { SchemaObject } from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
 
 const authResponseDataSchema: SchemaObject = {
@@ -79,6 +90,7 @@ const authResponseDataSchema: SchemaObject = {
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @Post('register')
   @ApiOperation({ summary: 'Register a user account' })
   @ApiBody({
@@ -116,6 +128,7 @@ export class AuthController {
     return this.authService.register(payload);
   }
 
+  @Public()
   @Post('login')
   @ApiOperation({ summary: 'Login with email and password' })
   @ApiBody({
@@ -149,5 +162,30 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   login(@Body(new ZodValidationPipe(loginSchema)) payload: LoginDto) {
     return this.authService.login(payload);
+  }
+
+  @Get('me')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get the authenticated user' })
+  @ApiOkResponse({
+    description: 'Authenticated user retrieved successfully',
+    schema: apiSuccessResponseSchema({
+      message: 'Authenticated user retrieved successfully',
+      dataSchema: authResponseDataSchema.properties?.user as SchemaObject,
+    }),
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Authentication required',
+    schema: apiErrorResponseSchema({
+      message: 'Authentication required',
+    }),
+  })
+  @ApiCommonErrorResponses()
+  getCurrentUser(@CurrentUser() user: AuthUserResponse) {
+    return {
+      success: true,
+      message: 'Authenticated user retrieved successfully',
+      data: user,
+    };
   }
 }
