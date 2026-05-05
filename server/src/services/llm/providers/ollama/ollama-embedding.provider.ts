@@ -5,8 +5,8 @@ import {
 } from '@nestjs/common';
 import { OllamaEmbeddings } from '@langchain/ollama';
 
-import llmConfig from '../../../config/llm.config';
-import type { EmbeddingProvider } from './embedding-provider';
+import llmConfig from '../../../../config/llm.config';
+import type { EmbeddingProvider } from '../embedding-provider';
 import type { ConfigType } from '@nestjs/config';
 
 @Injectable()

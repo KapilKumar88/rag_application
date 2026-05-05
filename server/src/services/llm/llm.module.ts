@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 
 import { CHAT_LLM_PROVIDER } from './providers/chat-llm-provider';
 import { EMBEDDING_PROVIDER } from './providers/embedding-provider';
-import { OllamaChatProvider } from './providers/ollama-chat.provider';
-import { OllamaEmbeddingProvider } from './providers/ollama-embedding.provider';
+import { OllamaChatProvider } from './providers/ollama/ollama-chat.provider';
+import { OllamaEmbeddingProvider } from './providers/ollama/ollama-embedding.provider';
 
 @Module({
   providers: [

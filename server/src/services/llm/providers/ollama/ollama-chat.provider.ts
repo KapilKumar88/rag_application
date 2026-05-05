@@ -6,9 +6,9 @@ import {
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { ChatOllama } from '@langchain/ollama';
 
-import { extractTextContent } from '../../../common/helpers';
-import llmConfig from '../../../config/llm.config';
-import type { ChatLlmProvider, StreamChatInput } from './chat-llm-provider';
+import { extractTextContent } from '../../../../common/helpers';
+import llmConfig from '../../../../config/llm.config';
+import type { ChatLlmProvider, StreamChatInput } from '../chat-llm-provider';
 import type { ConfigType } from '@nestjs/config';
 import promptsConfig from 'src/config/prompts.config';
 

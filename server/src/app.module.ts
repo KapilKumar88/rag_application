@@ -12,6 +12,10 @@ import databaseConfig from './config/database.config';
 import llmConfig from './config/llm.config';
 import { SessionAuthGuard } from './guard/auth/session-auth.guard';
 import promptsConfig from './config/prompts.config';
+import documentsConfig from './config/documents.config';
+import queueConfig from './config/queue.config';
+import vectorConfig from './config/vector.config';
+import { DocumentsModule } from './api/v1/documents/documents.module';
 
 @Module({
   imports: [
@@ -19,11 +23,20 @@ import promptsConfig from './config/prompts.config';
       cache: true,
       isGlobal: true,
       validate: validateEnv,
-      load: [appConfig, databaseConfig, llmConfig, promptsConfig],
+      load: [
+        appConfig,
+        databaseConfig,
+        llmConfig,
+        promptsConfig,
+        documentsConfig,
+        queueConfig,
+        vectorConfig,
+      ],
     }),
     DatabaseModule,
     AuthModule,
     ChatModule,
+    DocumentsModule,
   ],
   controllers: [AppController],
   providers: [
