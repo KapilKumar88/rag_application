@@ -63,10 +63,12 @@ NestJS API  (/api/v1/*)
 | Repository layer in NestJS                              | Keeps services free of raw DB queries; simplifies unit testing                                                                                                              |
 | Versioned API (`/api/v1/`)                              | Allows non-breaking changes when introducing breaking API updates later                                                                                                     |
 | Initial auth uses database-backed opaque session tokens | Keeps register/login working with current dependencies while storing only hashed session tokens; JWT guards can be added later if the project standardizes on signed tokens |
+| Global backend auth guard validates opaque sessions     | API routes are protected by default through a database-backed bearer session guard; only endpoints marked with `@Public()` bypass authentication                         |
 | Reusable Swagger response schema helpers                | Keeps standard `success/message/data` envelopes consistent across endpoints and avoids duplicating common 400/422/500 response docs                                         |
 | Client auth API calls use TanStack Query mutations      | Login/register are server-state mutations, so pages use hooks backed by service-layer API calls rather than calling `fetch` directly                                         |
 | Client forms use React Hook Form + Zod                  | Keeps form state efficient while sharing validation rules as typed schemas before TanStack Query mutations run                                                               |
 | Client env is validated with Zod before dev/build and at startup | Mirrors backend env validation, fails CI/build before Vite runs, and keeps a runtime guard when the app bundle starts                                                |
+| Client app routes use auth/guest route guards           | `/app/*` renders only when a non-expired local session exists; guest routes redirect authenticated users back to the app, while the API client still relies on backend 401s |
 
 ---
 
