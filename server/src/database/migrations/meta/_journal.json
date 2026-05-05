@@ -8,6 +8,13 @@
       "when": 1777894635798,
       "tag": "0000_odd_skin",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1777979732350,
+      "tag": "0001_woozy_exiles",
+      "breakpoints": true
     }
   ]
 }
