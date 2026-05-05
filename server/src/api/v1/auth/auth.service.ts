@@ -97,6 +97,18 @@ export class AuthService {
     };
   }
 
+  async logout(token: string): Promise<ApiSuccessResponse<null>> {
+    const tokenHash = this.hashToken(token);
+
+    await this.authRepository.deleteSessionByTokenHash(tokenHash);
+
+    return {
+      success: true,
+      message: 'Logout successful',
+      data: null,
+    };
+  }
+
   async validateSessionToken(token: string): Promise<AuthUserResponse | null> {
     const tokenHash = this.hashToken(token);
     const user =

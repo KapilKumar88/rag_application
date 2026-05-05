@@ -1,4 +1,5 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 
 import { AuthRepository } from './auth.repository';
 import { AuthService } from './auth.service';
@@ -15,11 +16,17 @@ type CreateSessionInput = {
 type FindUserByEmailMock = (email: string) => Promise<User | null>;
 type CreateUserMock = (user: NewUser) => Promise<User | null>;
 type CreateSessionMock = (input: CreateSessionInput) => Promise<UserSession>;
+type FindUserByActiveSessionTokenHashMock = (
+  tokenHash: string,
+) => Promise<User | null>;
+type DeleteSessionByTokenHashMock = (tokenHash: string) => Promise<void>;
 
 type MockedAuthRepository = {
   findUserByEmail: jest.MockedFunction<FindUserByEmailMock>;
   createUser: jest.MockedFunction<CreateUserMock>;
   createSession: jest.MockedFunction<CreateSessionMock>;
+  findUserByActiveSessionTokenHash: jest.MockedFunction<FindUserByActiveSessionTokenHashMock>;
+  deleteSessionByTokenHash: jest.MockedFunction<DeleteSessionByTokenHashMock>;
 };
 
 function createUserFixture(overrides: Partial<User> = {}): User {
@@ -69,6 +76,9 @@ describe('AuthService', () => {
           }),
         ),
       ),
+      findUserByActiveSessionTokenHash:
+        jest.fn<FindUserByActiveSessionTokenHashMock>(),
+      deleteSessionByTokenHash: jest.fn<DeleteSessionByTokenHashMock>(),
     };
     authService = new AuthService(authRepository as unknown as AuthRepository);
   });
@@ -168,5 +178,21 @@ describe('AuthService', () => {
         password: 'wrong-password',
       }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('logs out by deleting the hashed session token', async () => {
+    const accessToken = 'active-session-token';
+    const tokenHash = createHash('sha256').update(accessToken).digest('hex');
+
+    const response = await authService.logout(accessToken);
+
+    expect(authRepository.deleteSessionByTokenHash).toHaveBeenCalledWith(
+      tokenHash,
+    );
+    expect(response).toEqual({
+      success: true,
+      message: 'Logout successful',
+      data: null,
+    });
   });
 });

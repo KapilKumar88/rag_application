@@ -62,4 +62,10 @@ export class AuthRepository {
 
     return result?.user ?? null;
   }
+
+  async deleteSessionByTokenHash(tokenHash: string): Promise<void> {
+    await this.databaseService.instance
+      .delete(userSessions)
+      .where(eq(userSessions.tokenHash, tokenHash));
+  }
 }

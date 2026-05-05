@@ -23,6 +23,7 @@ import {
   apiErrorResponseSchema,
   apiSuccessResponseSchema,
 } from '../../../common/swagger/api-response-schemas';
+import { CurrentAccessToken } from '../../../guard/decorators/current-access-token.decorator';
 import { CurrentUser } from '../../../guard/decorators/current-user.decorator';
 import { Public } from '../../../guard/decorators/public.decorator';
 import { AuthService } from './auth.service';
@@ -162,6 +163,31 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   login(@Body(new ZodValidationPipe(loginSchema)) payload: LoginDto) {
     return this.authService.login(payload);
+  }
+
+  @Post('logout')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Logout the authenticated session' })
+  @ApiOkResponse({
+    description: 'Logout successful',
+    schema: apiSuccessResponseSchema({
+      message: 'Logout successful',
+      dataSchema: {
+        nullable: true,
+        example: null,
+      },
+    }),
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Authentication required',
+    schema: apiErrorResponseSchema({
+      message: 'Authentication required',
+    }),
+  })
+  @ApiCommonErrorResponses()
+  @HttpCode(HttpStatus.OK)
+  logout(@CurrentAccessToken() accessToken: string) {
+    return this.authService.logout(accessToken);
   }
 
   @Get('me')

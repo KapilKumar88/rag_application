@@ -41,6 +41,7 @@ export class SessionAuthGuard implements CanActivate {
       throw this.createUnauthorizedException();
     }
 
+    request.accessToken = accessToken;
     request.user = user;
 
     return true;
