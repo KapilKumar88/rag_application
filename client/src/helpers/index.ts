@@ -5,3 +5,7 @@ export function getInitials(name: string): string {
 
   return `${firstInitial}${secondInitial}`?.toUpperCase();
 }
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}

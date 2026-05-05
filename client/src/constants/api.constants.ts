@@ -5,4 +5,7 @@ export const API_ENDPOINTS = Object.freeze({
     ME: "/v1/auth/me",
     REGISTER: "/v1/auth/register",
   },
+  CHAT: {
+    STREAM: "/v1/chat/stream",
+  },
 });

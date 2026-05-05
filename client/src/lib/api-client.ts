@@ -1,4 +1,5 @@
 import apiConfig from "@/config/api.config";
+import { isRecord } from "@/helpers";
 import { authSessionService } from "@/services/auth-session.service";
 import type { ApiErrorResponse } from "@/types/api.types";
 
@@ -20,11 +21,29 @@ type RequestOptions = {
   signal?: AbortSignal;
 };
 
-function buildUrl(path: string): string {
+export function buildApiUrl(path: string): string {
   const normalizedBaseUrl = apiConfig.API_BASE_URL.replace(/\/$/, "");
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
 
   return `${normalizedBaseUrl}${normalizedPath}`;
+}
+
+export function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
+  return (
+    isRecord(value) &&
+    value.success === false &&
+    typeof value.message === "string" &&
+    "data" in value
+  );
+}
+
+export function buildAuthHeaders(headers: HeadersInit = {}): HeadersInit {
+  const accessToken = authSessionService.getAccessToken();
+
+  return {
+    ...headers,
+    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+  };
 }
 
 async function parseJsonResponse<TResponse>(response: Response): Promise<TResponse> {
@@ -37,29 +56,34 @@ async function parseJsonResponse<TResponse>(response: Response): Promise<TRespon
   return (await response.json()) as TResponse;
 }
 
+export async function parseApiErrorResponse(response: Response): Promise<ApiErrorResponse | null> {
+  const responseBody = await parseJsonResponse<unknown>(response);
+
+  return isApiErrorResponse(responseBody) ? responseBody : null;
+}
+
+export function clearSessionOnUnauthorized(status: number): void {
+  if (status === 401) {
+    authSessionService.clear();
+  }
+}
+
 export const apiClient = {
   async request<TResponse>(path: string, options: RequestOptions = {}): Promise<TResponse> {
-    const accessToken = authSessionService.getAccessToken();
-    const response = await fetch(buildUrl(path), {
+    const response = await fetch(buildApiUrl(path), {
       method: options.method ?? "GET",
-      headers: {
+      headers: buildAuthHeaders({
         "Content-Type": "application/json",
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      },
+      }),
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
       signal: options.signal,
     });
     const responseBody = await parseJsonResponse<TResponse | ApiErrorResponse>(response);
 
     if (!response.ok) {
-      if (response.status === 401) {
-        authSessionService.clear();
-      }
+      clearSessionOnUnauthorized(response.status);
 
-      const errorResponse =
-        typeof responseBody === "object" && responseBody !== null
-          ? (responseBody as ApiErrorResponse)
-          : null;
+      const errorResponse = isApiErrorResponse(responseBody) ? responseBody : null;
 
       throw new ApiClientError({
         status: response.status,

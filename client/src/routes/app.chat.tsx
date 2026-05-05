@@ -4,47 +4,116 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Markdown } from "@/components/chat/markdown";
-import { mockChats, mockMessages, suggestedPrompts, type Message } from "@/lib/mock/data";
+import { chatService } from "@/services/chat.service";
+import type { ChatMessage } from "@/types/chat.types";
 import { toast } from "sonner";
 
+const defaultModel = "llama3.1:8b";
+const chatPrompts = [
+  "Explain retrieval augmented generation in 5 bullets",
+  "Draft a short onboarding checklist",
+  "Summarize the tradeoffs of local LLMs",
+  "Help me design a document Q&A workflow",
+];
+
 export default function ChatPage() {
-  const [activeChat, setActiveChat] = React.useState<string | null>("c1");
-  const [messages, setMessages] = React.useState<Message[]>(mockMessages);
+  const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
-  const [thinking, setThinking] = React.useState(false);
+  const [streaming, setStreaming] = React.useState(false);
   const scrollRef = React.useRef<HTMLDivElement>(null);
+  const abortControllerRef = React.useRef<AbortController | null>(null);
 
   React.useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, thinking]);
+  }, [messages, streaming]);
 
-  const send = (text?: string) => {
+  React.useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
+
+  const send = async (text?: string) => {
     const content = (text ?? input).trim();
-    if (!content) return;
-    const userMsg: Message = { id: `u-${Date.now()}`, role: "user", content };
-    setMessages((m) => [...m, userMsg]);
+    if (!content || streaming) return;
+
+    abortControllerRef.current?.abort();
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+
+    const timestamp = Date.now();
+    const assistantMessageId = `a-${timestamp}`;
+    const userMsg: ChatMessage = { id: `u-${timestamp}`, role: "user", content };
+    const assistantMsg: ChatMessage = {
+      id: assistantMessageId,
+      role: "assistant",
+      content: "",
+    };
+
+    setMessages((currentMessages) => [...currentMessages, userMsg, assistantMsg]);
     setInput("");
-    setThinking(true);
-    setTimeout(() => {
-      setMessages((m) => [
-        ...m,
-        {
-          id: `a-${Date.now()}`,
-          role: "assistant",
-          content:
-            "Here's what I found in your documents:\n\n- The relevant policy is detailed in **section 3.4**.\n- Eligibility is based on **tenure** and **employment type**.\n- Approval typically takes **3–5 business days**.\n\nLet me know if you'd like me to dig deeper into any specific aspect.",
-          sources: ["employee-policy.pdf · p.12", "onboarding-guide.pdf · p.4"],
+    setStreaming(true);
+
+    try {
+      await chatService.streamChat({
+        payload: {
+          message: content,
+          model: defaultModel,
         },
-      ]);
-      setThinking(false);
-    }, 1200);
+        signal: abortController.signal,
+        onToken: (token) => {
+          setMessages((currentMessages) =>
+            currentMessages.map((message) =>
+              message.id === assistantMessageId
+                ? { ...message, content: `${message.content}${token}` }
+                : message,
+            ),
+          );
+        },
+        onError: (message) => {
+          setMessages((currentMessages) =>
+            currentMessages.map((chatMessage) =>
+              chatMessage.id === assistantMessageId
+                ? { ...chatMessage, content: message }
+                : chatMessage,
+            ),
+          );
+          toast.error(message);
+        },
+      });
+    } catch (error) {
+      if (abortController.signal.aborted) {
+        return;
+      }
+
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Unable to generate a response right now. Please try again soon.";
+
+      setMessages((currentMessages) =>
+        currentMessages.map((message) =>
+          message.id === assistantMessageId ? { ...message, content: errorMessage } : message,
+        ),
+      );
+      toast.error(errorMessage);
+    } finally {
+      if (abortControllerRef.current === abortController) {
+        abortControllerRef.current = null;
+      }
+
+      if (!abortController.signal.aborted) {
+        setStreaming(false);
+      }
+    }
   };
 
   const startNew = () => {
-    setActiveChat(null);
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
     setMessages([]);
+    setStreaming(false);
   };
 
   const totalTokens = messages.length * 312;
@@ -59,38 +128,13 @@ export default function ChatPage() {
             <Plus className="h-4 w-4" /> New chat
           </Button>
         </div>
-        <ScrollArea className="flex-1">
-          <div className="p-2">
-            <div className="px-2 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Recent
-            </div>
-            {mockChats.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => {
-                  setActiveChat(c.id);
-                  setMessages(mockMessages);
-                }}
-                className={`flex w-full flex-col items-start gap-0.5 rounded-md px-2 py-2 text-left text-sm transition-colors ${
-                  activeChat === c.id
-                    ? "bg-accent text-accent-foreground"
-                    : "hover:bg-muted text-foreground"
-                }`}
-              >
-                <span className="line-clamp-1 font-medium">{c.title}</span>
-                <span className="text-xs text-muted-foreground">
-                  {c.updatedAt} · {c.tokens.toLocaleString()} tokens
-                </span>
-              </button>
-            ))}
-          </div>
-        </ScrollArea>
+        <div className="flex-1" />
       </aside>
 
       {/* Main chat */}
       <div className="flex min-w-0 flex-1 flex-col">
         {isEmpty ? (
-          <EmptyState onPrompt={(p) => send(p)} />
+          <EmptyState onPrompt={(p) => void send(p)} />
         ) : (
           <div ref={scrollRef} className="flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-8">
@@ -98,7 +142,7 @@ export default function ChatPage() {
                 {messages.map((m) => (
                   <MessageRow key={m.id} message={m} />
                 ))}
-                {thinking && <ThinkingRow />}
+                {streaming && messages.at(-1)?.content === "" && <ThinkingRow />}
               </div>
             </div>
           </div>
@@ -109,11 +153,12 @@ export default function ChatPage() {
           <div className="mx-auto w-full max-w-3xl">
             {!isEmpty && messages.length < 6 && (
               <div className="mb-2 flex flex-wrap gap-1.5">
-                {suggestedPrompts.slice(0, 3).map((p) => (
+                {chatPrompts.slice(0, 3).map((p) => (
                   <button
                     key={p}
-                    onClick={() => send(p)}
-                    className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                    disabled={streaming}
+                    onClick={() => void send(p)}
+                    className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
                   >
                     {p}
                   </button>
@@ -127,22 +172,23 @@ export default function ChatPage() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    send();
+                    void send();
                   }
                 }}
-                placeholder="Ask anything about your documents..."
+                placeholder="Ask the local model anything..."
                 className="min-h-[44px] resize-none border-0 bg-transparent px-2 py-2 text-sm shadow-none focus-visible:ring-0"
                 rows={1}
+                disabled={streaming}
               />
               <div className="flex items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Sparkles className="h-3 w-3" />
-                  gpt-4o-mini · Tokens used: {totalTokens.toLocaleString()}
+                  {defaultModel} · Estimated tokens: {totalTokens.toLocaleString()}
                 </div>
                 <Button
                   size="sm"
-                  onClick={() => send()}
-                  disabled={!input.trim() || thinking}
+                  onClick={() => void send()}
+                  disabled={!input.trim() || streaming}
                   className="gap-1.5"
                 >
                   <Send className="h-3.5 w-3.5" /> Send
@@ -150,7 +196,7 @@ export default function ChatPage() {
               </div>
             </div>
             <p className="mt-2 text-center text-[11px] text-muted-foreground">
-              Responses are generated from your indexed documents. Always verify important info.
+              Responses come from the configured local model. Always verify important info.
             </p>
           </div>
         </div>
@@ -159,7 +205,7 @@ export default function ChatPage() {
   );
 }
 
-function MessageRow({ message }: { message: Message }) {
+function MessageRow({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
   return (
     <div className={`group flex gap-3 ${isUser ? "flex-row-reverse" : ""}`}>
@@ -187,7 +233,7 @@ function MessageRow({ message }: { message: Message }) {
           {isUser ? (
             <p className="whitespace-pre-wrap">{message.content}</p>
           ) : (
-            <Markdown>{message.content}</Markdown>
+            <Markdown>{message.content || " "}</Markdown>
           )}
         </div>
         {message.sources && message.sources.length > 0 && (
@@ -208,7 +254,7 @@ function MessageRow({ message }: { message: Message }) {
               variant="ghost"
               className="h-7 gap-1 px-2 text-xs text-muted-foreground"
               onClick={() => {
-                navigator.clipboard.writeText(message.content);
+                void navigator.clipboard.writeText(message.content);
                 toast.success("Copied to clipboard");
               }}
             >
@@ -218,6 +264,8 @@ function MessageRow({ message }: { message: Message }) {
               size="sm"
               variant="ghost"
               className="h-7 gap-1 px-2 text-xs text-muted-foreground"
+              disabled
+              title="Regenerate will be available after chat history is persisted"
             >
               <RotateCcw className="h-3 w-3" /> Regenerate
             </Button>
@@ -254,7 +302,7 @@ function ThinkingRow() {
   );
 }
 
-function EmptyState({ onPrompt }: { onPrompt: (p: string) => void }) {
+function EmptyState({ onPrompt }: Readonly<{ onPrompt: (p: string) => void }>) {
   return (
     <div className="flex flex-1 items-center justify-center px-4">
       <div className="w-full max-w-2xl text-center">
@@ -265,10 +313,10 @@ function EmptyState({ onPrompt }: { onPrompt: (p: string) => void }) {
           Start a new conversation
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Upload documents and start asking questions.
+          Start with a direct question to the configured local model.
         </p>
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
-          {suggestedPrompts.map((p) => (
+          {chatPrompts.map((p) => (
             <button
               key={p}
               onClick={() => onPrompt(p)}
