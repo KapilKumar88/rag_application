@@ -14,6 +14,24 @@ const originList = z
   .transform((value) => parseCsvString(value))
   .pipe(z.array(urlString));
 
+const optionalUrlString = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => value ?? undefined)
+  .pipe(urlString.optional());
+
+const extensionList = z
+  .string()
+  .transform((value) =>
+    parseCsvString(value).map((extension) =>
+      extension.startsWith('.')
+        ? extension.toLowerCase()
+        : `.${extension.toLowerCase()}`,
+    ),
+  )
+  .pipe(z.array(z.string().regex(/^\.[a-z0-9]+$/)).min(1));
+
 export const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
@@ -35,12 +53,38 @@ export const envSchema = z.object({
   // ollama config
   OLLAMA_BASE_URL: urlString.default('http://127.0.0.1:11434'),
   OLLAMA_CHAT_MODEL: z.string().trim().min(1).default('llama3.1:8b'),
+  OLLAMA_EMBEDDING_MODEL: z.string().trim().min(1).default('mxbai-embed-large'),
   OLLAMA_REQUEST_TIMEOUT_MS: z.coerce
     .number()
     .int()
     .min(1000)
     .max(600000)
     .default(120000),
+
+  // redis config
+  REDIS_URL: optionalUrlString,
+
+  // qdrant config
+  QDRANT_URL: urlString.default('http://127.0.0.1:6333'),
+  QDRANT_API_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value ?? undefined),
+  QDRANT_COLLECTION: z.string().trim().min(1).default('rag_document_chunks'),
+
+  // document processing config
+  DOCUMENT_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(100).default(5),
+  DOCUMENT_UPLOAD_DIR: z.string().trim().min(1).default('uploads'),
+  DOCUMENT_ALLOWED_EXTENSIONS: extensionList.default([
+    '.pdf',
+    '.docx',
+    '.txt',
+    '.csv',
+    '.md',
+  ]),
+  DOCUMENT_CHUNK_SIZE: z.coerce.number().int().min(200).max(8000).default(1000),
+  DOCUMENT_CHUNK_OVERLAP: z.coerce.number().int().min(0).max(2000).default(200),
 });
 
 export type AppEnvironment = z.infer<typeof envSchema>;
