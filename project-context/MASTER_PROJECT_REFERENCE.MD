@@ -37,13 +37,14 @@
 ```
 Browser (React + React Router DOM)
     │
-    │  HTTPS / WebSocket
+    │  HTTPS / SSE / WebSocket
     ▼
 NestJS API  (/api/v1/*)
     ├── PostgreSQL  (primary data store, via Drizzle ORM)
     ├── Redis       (caching, pub-sub, BullMQ backing store)
     ├── BullMQ      (async document ingestion queue)
-    ├── Socket.io   (real-time streaming of LLM responses)
+    ├── SSE         (authenticated one-way LLM token streaming)
+    ├── Socket.io   (planned for realtime notifications / collaboration)
     └── LangChain   (document chunking, embedding, RAG retrieval)
 ```
 
@@ -70,6 +71,8 @@ NestJS API  (/api/v1/*)
 | Client forms use React Hook Form + Zod                  | Keeps form state efficient while sharing validation rules as typed schemas before TanStack Query mutations run                                                               |
 | Client env is validated with Zod before dev/build and at startup | Mirrors backend env validation, fails CI/build before Vite runs, and keeps a runtime guard when the app bundle starts                                                |
 | Client app routes use auth/guest route guards           | `/app/*` renders only when a non-expired local session exists; guest routes redirect authenticated users back to the app, while the API client still relies on backend 401s |
+| Initial LLM chat streams over authenticated SSE         | `POST /api/v1/chat/stream` uses fetch-readable `text/event-stream` with bearer auth; this is the simplest long-term fit for one-way model tokens and does not block adding Socket.io later for other realtime workflows |
+| LLM providers live under shared backend services        | Provider implementations, provider tokens, and LangChain adapters are infrastructure concerns reused by API domains, so they live in `server/src/services/llm`; chat-specific orchestration remains in the chat API module |
 
 ---
 

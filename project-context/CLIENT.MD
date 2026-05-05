@@ -45,7 +45,7 @@ File: `client/.env`
 | `/forgot-password` | `routes/forgot-password.tsx` | ✅ Done (UI only)   | Not wired to API                         |
 | `/reset-password`  | `routes/reset-password.tsx`  | ✅ Done (UI only)   | Not wired to API                         |
 | `/app`             | `routes/app.tsx`             | ✅ Done             | App shell — sidebar + header layout      |
-| `/app/chat`        | `routes/app.chat.tsx`        | ✅ Done (mock data) | Not wired to API                         |
+| `/app/chat`        | `routes/app.chat.tsx`        | ✅ Done             | Streams stateless Ollama responses from the backend |
 | `/app/documents`   | `routes/app.documents.tsx`   | ✅ Done (mock data) | Not wired to API                         |
 | `/app/usage`       | `routes/app.usage.tsx`       | ✅ Done (mock data) | Not wired to API                         |
 | `/app/settings`    | `routes/app.settings.tsx`    | ✅ Done (mock data) | Not wired to API                         |
@@ -59,7 +59,7 @@ File: `client/.env`
 | Project scaffold                    | ✅ Done    | Vite + React Router DOM + shadcn/ui    |
 | Auth pages (UI)                     | ✅ Done    | Login, register, forgot/reset password |
 | App shell layout                    | ✅ Done    | Sidebar + header                       |
-| Chat UI                             | ✅ Done    | Mock data only                         |
+| Chat UI                             | ✅ Done    | Streams stateless LLM responses over authenticated SSE |
 | Documents page                      | ✅ Done    | Mock data only                         |
 | Usage page                          | ✅ Done    | Mock data only                         |
 | Settings page                       | ✅ Done    | Mock data only                         |
@@ -68,7 +68,7 @@ File: `client/.env`
 | API client setup (`src/lib/`)       | ✅ Done    | Fetch-based typed API client           |
 | Auth service + TanStack Query hooks | ✅ Done    | Login/register mutations wired         |
 | Auth form validation                | ✅ Done    | React Hook Form + Zod schemas          |
-| Chat — wire to real API             | ⬜ Pending | Including streaming via Socket.io      |
+| Chat — wire to real API             | ✅ Done    | Uses `POST /api/v1/chat/stream` with fetch-readable SSE; no persistence or RAG yet |
 | Documents — wire to real API        | ⬜ Pending | Upload + list + delete                 |
 | Usage — wire to real API            | ⬜ Pending |                                        |
 | Zustand auth store                  | ⬜ Pending | Store JWT, user profile                |
@@ -88,6 +88,7 @@ File: `client/.env`
 | Auth session persistence service    | Login/register persist returned auth data in localStorage through `auth-session.service.ts`; route guards and a Zustand auth store can build on this later |
 | React Hook Form + Zod for auth forms | Keeps login/register form state local and validates inputs before API mutations are sent |
 | Zod validated client env config     | `env.config.ts` parses `import.meta.env` through `config/validate-env` so application code uses typed config only |
+| Fetch-readable SSE for chat streaming | Native `EventSource` cannot send bearer auth headers, and `apiClient.request()` is JSON-oriented, so chat streaming uses raw `fetch` while reusing shared API URL/auth/error helpers and a dedicated SSE parser |
 
 ---
 

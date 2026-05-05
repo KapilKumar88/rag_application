@@ -33,6 +33,11 @@ File: `server/.env`
 | `DATABASE_URL` | PostgreSQL connection string |
 | `REDIS_URL` | Redis connection string |
 | `SWAGGER_ENABLED` | Enables Swagger docs at `/api/docs` (default: `true`) |
+| `LLM_PROVIDER` | LLM provider selector (default: `ollama`) |
+| `OLLAMA_BASE_URL` | Ollama server URL (default: `http://127.0.0.1:11434`) |
+| `OLLAMA_CHAT_MODEL` | Default Ollama chat model (default: `llama3.1:8b`) |
+| `OLLAMA_REQUEST_TIMEOUT_MS` | Ollama request timeout in milliseconds (default: `120000`) |
+| `CHAT_SYSTEM_PROMPT` | Default stateless chat system prompt used by the LLM provider |
 
 > **Rule:** Never access `process.env` directly in application code. Always go through Nest's typed `ConfigService`.
 > Startup env validation is handled by `ConfigModule.forRoot({ validate })` using Zod in `src/config/validate-env/index.ts`.
@@ -71,6 +76,7 @@ Base prefix: `/api/v1/`
 | GET | `/api/v1/chat/conversations` | JWT | ⬜ Pending | List conversations |
 | POST | `/api/v1/chat/conversations/:id/messages` | JWT | ⬜ Pending | Send a message (triggers RAG) |
 | GET | `/api/v1/chat/conversations/:id/messages` | JWT | ⬜ Pending | Get messages for a conversation |
+| POST | `/api/v1/chat/stream` | Session bearer token | ✅ Done | Stateless LangChain/Ollama response streaming over authenticated SSE |
 
 ### Usage (`/api/v1/usage`)
 
@@ -104,13 +110,16 @@ Base prefix: `/api/v1/`
 | Config module (`src/config/`) | ✅ Done | Nest `ConfigModule` + Zod startup validation for `PORT` and `DATABASE_URL` |
 | Database connection (Drizzle) | ✅ Done | PostgreSQL via `drizzle-orm/node-postgres` |
 | Database service | ✅ Done | `src/services/database/` exposes typed Drizzle instance and closes pg pool on shutdown |
+| LLM provider service | ✅ Done | `src/services/llm/` exposes a provider-neutral chat streaming token and Ollama LangChain adapter |
 | Auth module (register / login) | ✅ Done | Uses scrypt password hashes and hashed opaque session tokens |
 | JWT guard + `@Public()` decorator | ⬜ Pending | |
 | Document upload endpoint | ⬜ Pending | File storage strategy TBD |
 | Document ingestion queue (BullMQ) | ⬜ Pending | Chunking + embedding |
 | Vector embedding & retrieval | ⬜ Pending | LangChain integration |
-| RAG chat endpoint | ⬜ Pending | |
-| Real-time streaming (Socket.io) | ⬜ Pending | Stream LLM response tokens |
+| Stateless LLM chat endpoint | ✅ Done | LangChain `ChatOllama` streaming via `POST /api/v1/chat/stream` |
+| RAG chat endpoint | ⬜ Pending | Retrieval, citations, and message persistence are not implemented yet |
+| Real-time streaming (SSE) | ✅ Done | Authenticated fetch-readable SSE for one-way LLM response tokens |
+| Real-time streaming (Socket.io) | ⬜ Pending | Reserved for notifications / collaboration workflows |
 | Usage tracking | ⬜ Pending | |
 | Global exception filter | ⬜ Pending | Standardized error response shape |
 | Swagger setup | ✅ Done | Docs mounted at `/api/docs` when enabled |
@@ -128,6 +137,8 @@ Base prefix: `/api/v1/`
 | Versioned API (`/api/v1/`) | Allows introducing breaking changes in `v2` without disrupting existing clients |
 | Global DatabaseModule | Makes the Drizzle connection available to repositories without repeating pool setup |
 | Opaque auth sessions before JWT guards | Register/login can ship with hashed database-backed tokens now; authorization guards can later validate sessions or be swapped to JWT once `@nestjs/jwt` is introduced |
+| SSE over fetch for initial chat tokens | The chat stream is a one-way response from server to browser and must include bearer auth headers, so `POST` + fetch `ReadableStream` is simpler than Socket.io or native `EventSource` for the first production path |
+| LLM provider layer under `src/services/llm` | Provider tokens and LangChain adapters are infrastructure, not chat-controller logic; keeping them in `services/llm` makes future providers reusable across RAG, document processing, and chat domains |
 
 ---
 
