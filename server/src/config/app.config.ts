@@ -1,15 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
-function parseAllowedOrigins(value: string | undefined): string[] {
-  if (typeof value !== 'string' || value.length === 0) {
-    return ['http://localhost:5173'];
-  }
-
-  return value
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter((origin) => origin.length > 0);
-}
+import { getValidatedEnv } from './validate-env';
 
 type NODE_ENV = 'development' | 'production' | 'test';
 
@@ -27,19 +18,20 @@ export type AppConfig = {
   IS_DEVELOPMENT: boolean;
 };
 
-export default registerAs(
-  'APP',
-  (): AppConfig => ({
-    NODE_ENV: (process.env.NODE_ENV as NODE_ENV) || 'development',
-    PORT: Number(process.env.PORT ?? 3000),
+export default registerAs('APP', (): AppConfig => {
+  const env = getValidatedEnv();
+
+  return {
+    NODE_ENV: env.NODE_ENV,
+    PORT: env.PORT,
     API_PREFIX: 'api',
     API_VERSION: '1',
-    APP_NAME: process.env.APP_NAME ?? 'Rag Application',
-    APP_DESCRIPTION: process.env.APP_DESCRIPTION,
-    CLIENT_URL: process.env.CLIENT_URL ?? 'http://localhost:5173',
-    ALLOWED_ORIGINS: parseAllowedOrigins(process.env.ALLOWED_ORIGINS),
-    SWAGGER_ENABLED: (process.env.SWAGGER_ENABLED ?? 'true') === 'true',
-    IS_PRODUCTION: process.env.NODE_ENV === 'production',
-    IS_DEVELOPMENT: process.env.NODE_ENV === 'development',
-  }),
-);
+    APP_NAME: env.APP_NAME,
+    APP_DESCRIPTION: env.APP_DESCRIPTION,
+    CLIENT_URL: env.CLIENT_URL,
+    ALLOWED_ORIGINS: env.ALLOWED_ORIGINS,
+    SWAGGER_ENABLED: env.SWAGGER_ENABLED,
+    IS_PRODUCTION: env.NODE_ENV === 'production',
+    IS_DEVELOPMENT: env.NODE_ENV === 'development',
+  };
+});

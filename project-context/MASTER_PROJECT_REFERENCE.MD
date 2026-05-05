@@ -82,6 +82,13 @@ NestJS API  (/api/v1/*)
 - **Root cause:** Current Zod versions deprecate chained string format helpers like `.email()` in favor of top-level format schemas.
 - **Fix / Prevention:** Use `z.email()` for email validation, then chain constraints such as `.max(320).toLowerCase()` as needed.
 
+### CORS origins must match the actual dev URL
+
+- **Area:** both
+- **What happened:** `ALLOWED_ORIGINS` appeared not to take effect even though it was present in `server/.env`.
+- **Root cause:** CORS compares exact browser origins. Vite can move from port `8080` to `8081`, `8082`, etc. when a port is busy, so an origin not listed in `ALLOWED_ORIGINS` is still rejected.
+- **Fix / Prevention:** Keep `ALLOWED_ORIGINS` synchronized with the actual Vite URL, or configure Vite to use a fixed allowed port and restart the Nest server after env changes.
+
 **Entry format:**
 
 ### [Short title of the problem]

@@ -1,5 +1,7 @@
 import { registerAs } from '@nestjs/config';
 
+import { getValidatedEnv } from './validate-env';
+
 export type DatabaseConfig = {
   DATABASE_URL: string;
 };
@@ -7,6 +9,6 @@ export type DatabaseConfig = {
 export default registerAs(
   'DATABASE',
   (): DatabaseConfig => ({
-    DATABASE_URL: process.env.DATABASE_URL ?? '',
+    DATABASE_URL: getValidatedEnv().DATABASE_URL,
   }),
 );
