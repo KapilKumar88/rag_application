@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MessageSquare, FileText, BarChart3, Settings, LogOut, Sparkles } from "lucide-react";
 import {
   Sidebar,
@@ -21,6 +21,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLogoutMutation } from "@/hooks/api-hooks/auth/use-auth-mutations";
+import { authSessionService } from "@/services/auth-session.service";
+import { toast } from "sonner";
+import { getInitials } from "@/helpers";
 
 const items = [
   { title: "Chat", url: "/app/chat", icon: MessageSquare },
@@ -31,8 +35,26 @@ const items = [
 
 export function AppSidebar() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const logoutMutation = useLogoutMutation();
+  const authData = authSessionService.get();
   const path = pathname;
   const isActive = (url: string) => path === url || path.startsWith(url + "/");
+  const userName = authData?.user.name ?? "User";
+  const userEmail = authData?.user.email ?? "";
+  const initials = getInitials(userName);
+
+  async function handleLogout() {
+    try {
+      const response = await logoutMutation.mutateAsync();
+
+      toast.success(response.message);
+    } catch {
+      toast.success("Signed out");
+    } finally {
+      navigate("/login", { replace: true });
+    }
+  }
 
   return (
     <Sidebar collapsible="icon">
@@ -71,14 +93,14 @@ export function AppSidebar() {
             <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-sidebar-accent">
               <Avatar className="h-8 w-8 shrink-0">
                 <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                  AL
+                  {initials}
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
                 <div className="truncate text-sm font-medium text-sidebar-foreground">
-                  Ada Lovelace
+                  {userName}
                 </div>
-                <div className="truncate text-xs text-sidebar-foreground/60">ada@company.com</div>
+                <div className="truncate text-xs text-sidebar-foreground/60">{userEmail}</div>
               </div>
             </button>
           </DropdownMenuTrigger>
@@ -91,10 +113,9 @@ export function AppSidebar() {
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link to="/login">
-                <LogOut className="mr-2 h-4 w-4" /> Sign out
-              </Link>
+            <DropdownMenuItem onSelect={handleLogout} disabled={logoutMutation.isPending}>
+              <LogOut className="mr-2 h-4 w-4" />
+              {logoutMutation.isPending ? "Signing out..." : "Sign out"}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -16,6 +16,12 @@ export const authService = {
     });
   },
 
+  logout(): Promise<ApiSuccessResponse<null>> {
+    return apiClient.request<ApiSuccessResponse<null>>(API_ENDPOINTS.AUTH.LOGOUT, {
+      method: "POST",
+    });
+  },
+
   register(payload: RegisterPayload): Promise<AuthResponse> {
     return apiClient.request<AuthResponse>(API_ENDPOINTS.AUTH.REGISTER, {
       method: "POST",
