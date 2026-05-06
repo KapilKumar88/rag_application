@@ -36,8 +36,17 @@ File: `server/.env`
 | `LLM_PROVIDER` | LLM provider selector (default: `ollama`) |
 | `OLLAMA_BASE_URL` | Ollama server URL (default: `http://127.0.0.1:11434`) |
 | `OLLAMA_CHAT_MODEL` | Default Ollama chat model (default: `llama3.1:8b`) |
+| `OLLAMA_EMBEDDING_MODEL` | Default Ollama embedding model (default: `mxbai-embed-large`) |
 | `OLLAMA_REQUEST_TIMEOUT_MS` | Ollama request timeout in milliseconds (default: `120000`) |
 | `CHAT_SYSTEM_PROMPT` | Default stateless chat system prompt used by the LLM provider |
+| `DOCUMENT_MAX_UPLOAD_MB` | Backend upload limit in MB (default: `5`) |
+| `DOCUMENT_UPLOAD_DIR` | Original document storage directory (default: `uploads`) |
+| `DOCUMENT_ALLOWED_EXTENSIONS` | CSV list of accepted extensions (default: `.pdf,.docx,.txt,.csv,.md`) |
+| `DOCUMENT_CHUNK_SIZE` | LangChain chunk size (default: `1000`) |
+| `DOCUMENT_CHUNK_OVERLAP` | LangChain chunk overlap (default: `200`) |
+| `QDRANT_URL` | Qdrant REST URL (default: `http://127.0.0.1:6333`) |
+| `QDRANT_API_KEY` | Optional Qdrant API key |
+| `QDRANT_COLLECTION` | Shared vector collection name (default: `rag_document_chunks`) |
 
 > **Rule:** Never access `process.env` directly in application code. Always go through Nest's typed `ConfigService`.
 > Startup env validation is handled by `ConfigModule.forRoot({ validate })` using Zod in `src/config/validate-env/index.ts`.
@@ -64,9 +73,11 @@ Base prefix: `/api/v1/`
 
 | Method | Path | Auth | Status | Description |
 |---|---|---|---|---|
-| POST | `/api/v1/documents` | JWT | ⬜ Pending | Upload a document |
-| GET | `/api/v1/documents` | JWT | ⬜ Pending | List user's documents |
-| DELETE | `/api/v1/documents/:id` | JWT | ⬜ Pending | Delete a document |
+| POST | `/api/v1/documents` | Session bearer token | ✅ Done | Upload a document and start indexing |
+| GET | `/api/v1/documents` | Session bearer token | ✅ Done | List user's documents |
+| GET | `/api/v1/documents/:id` | Session bearer token | ✅ Done | Get one current-user document |
+| POST | `/api/v1/documents/:id/reindex` | Session bearer token | ✅ Done | Re-index one current-user document |
+| DELETE | `/api/v1/documents/:id` | Session bearer token | ✅ Done | Delete a document, chunks, vectors, and stored original |
 
 ### Chat (`/api/v1/chat`)
 
@@ -95,8 +106,8 @@ Base prefix: `/api/v1/`
 | Schema aggregate | `src/database/schemas/index.ts` | ✅ Done |
 | `users` | `src/database/schemas/users.schema.ts` | ✅ Done |
 | `user_sessions` | `src/database/schemas/user-sessions.schema.ts` | ✅ Done |
-| `documents` | `src/database/schemas/documents.schema.ts` | ⬜ Pending |
-| `document_chunks` | `src/database/schemas/document-chunks.schema.ts` | ⬜ Pending |
+| `documents` | `src/database/schemas/documents.schema.ts` | ✅ Done |
+| `document_chunks` | `src/database/schemas/document-chunks.schema.ts` | ✅ Done |
 | `conversations` | `src/database/schemas/conversations.schema.ts` | ⬜ Pending |
 | `messages` | `src/database/schemas/messages.schema.ts` | ⬜ Pending |
 
@@ -113,9 +124,9 @@ Base prefix: `/api/v1/`
 | LLM provider service | ✅ Done | `src/services/llm/` exposes a provider-neutral chat streaming token and Ollama LangChain adapter |
 | Auth module (register / login) | ✅ Done | Uses scrypt password hashes and hashed opaque session tokens |
 | JWT guard + `@Public()` decorator | ⬜ Pending | |
-| Document upload endpoint | ⬜ Pending | File storage strategy TBD |
-| Document ingestion queue (BullMQ) | ⬜ Pending | Chunking + embedding |
-| Vector embedding & retrieval | ⬜ Pending | LangChain integration |
+| Document upload endpoint | ✅ Done | Multipart upload, 5 MB default, originals retained in `uploads/` |
+| Document ingestion queue (BullMQ) | ✅ Done | Uses BullMQ when `REDIS_URL` exists; otherwise inline fallback |
+| Vector embedding & retrieval | 🟨 Partial | Upload-time chunking, Ollama embeddings, and Qdrant upsert are done; RAG retrieval is not wired to chat yet |
 | Stateless LLM chat endpoint | ✅ Done | LangChain `ChatOllama` streaming via `POST /api/v1/chat/stream` |
 | RAG chat endpoint | ⬜ Pending | Retrieval, citations, and message persistence are not implemented yet |
 | Real-time streaming (SSE) | ✅ Done | Authenticated fetch-readable SSE for one-way LLM response tokens |
@@ -139,6 +150,8 @@ Base prefix: `/api/v1/`
 | Opaque auth sessions before JWT guards | Register/login can ship with hashed database-backed tokens now; authorization guards can later validate sessions or be swapped to JWT once `@nestjs/jwt` is introduced |
 | SSE over fetch for initial chat tokens | The chat stream is a one-way response from server to browser and must include bearer auth headers, so `POST` + fetch `ReadableStream` is simpler than Socket.io or native `EventSource` for the first production path |
 | LLM provider layer under `src/services/llm` | Provider tokens and LangChain adapters are infrastructure, not chat-controller logic; keeping them in `services/llm` makes future providers reusable across RAG, document processing, and chat domains |
+| Qdrant collection shared across users | Every vector payload stores `userId`, `documentId`, `chunkId`, `fileName`, and `chunkIndex`; retrieval and cleanup must always include the authenticated `userId` filter |
+| Original uploads retained | Stored files support re-indexing and future preview/download features; `server/uploads` is gitignored |
 
 ---
 

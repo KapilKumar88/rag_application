@@ -29,6 +29,7 @@ File: `client/.env`
 | ------------------- | --------------------------------------------------- |
 | `VITE_API_BASE_URL` | Versioned backend API base URL (e.g. `http://localhost:3000/api/v1`) |
 | `VITE_APP_NAME`     | Application display name                            |
+| `VITE_DOCUMENT_MAX_UPLOAD_MB` | Client-side upload limit in MB (default: `5`) |
 
 > **Rule:** Never access `import.meta.env` directly in application code. Always go through `src/config/env.config.ts`.
 > Env validation runs before `npm run dev`, `npm run build`, and `npm run build:dev` through `scripts/validate-env.mjs`, then again at browser startup through `src/config/validate-env`.
@@ -46,7 +47,7 @@ File: `client/.env`
 | `/reset-password`  | `routes/reset-password.tsx`  | ✅ Done (UI only)   | Not wired to API                         |
 | `/app`             | `routes/app.tsx`             | ✅ Done             | App shell — sidebar + header layout      |
 | `/app/chat`        | `routes/app.chat.tsx`        | ✅ Done             | Streams stateless Ollama responses from the backend |
-| `/app/documents`   | `routes/app.documents.tsx`   | ✅ Done (mock data) | Not wired to API                         |
+| `/app/documents`   | `routes/app.documents.tsx`   | ✅ Done             | Lists, uploads, deletes, and re-indexes documents through `/api/v1/documents` |
 | `/app/usage`       | `routes/app.usage.tsx`       | ✅ Done (mock data) | Not wired to API                         |
 | `/app/settings`    | `routes/app.settings.tsx`    | ✅ Done (mock data) | Not wired to API                         |
 
@@ -69,7 +70,7 @@ File: `client/.env`
 | Auth service + TanStack Query hooks | ✅ Done    | Login/register mutations wired         |
 | Auth form validation                | ✅ Done    | React Hook Form + Zod schemas          |
 | Chat — wire to real API             | ✅ Done    | Uses `POST /api/v1/chat/stream` with fetch-readable SSE; no persistence or RAG yet |
-| Documents — wire to real API        | ⬜ Pending | Upload + list + delete                 |
+| Documents — wire to real API        | ✅ Done    | Upload + list + delete + re-index      |
 | Usage — wire to real API            | ⬜ Pending |                                        |
 | Zustand auth store                  | ⬜ Pending | Store JWT, user profile                |
 | Error boundary setup                | ⬜ Pending |                                        |
@@ -89,6 +90,7 @@ File: `client/.env`
 | React Hook Form + Zod for auth forms | Keeps login/register form state local and validates inputs before API mutations are sent |
 | Zod validated client env config     | `env.config.ts` parses `import.meta.env` through `config/validate-env` so application code uses typed config only |
 | Fetch-readable SSE for chat streaming | Native `EventSource` cannot send bearer auth headers, and `apiClient.request()` is JSON-oriented, so chat streaming uses raw `fetch` while reusing shared API URL/auth/error helpers and a dedicated SSE parser |
+| Multipart document uploads use a feature service | The shared API client remains JSON-oriented; document upload uses `fetch` with `FormData` while reusing shared URL and bearer-auth helpers |
 
 ---
 

@@ -73,6 +73,8 @@ NestJS API  (/api/v1/*)
 | Client app routes use auth/guest route guards           | `/app/*` renders only when a non-expired local session exists; guest routes redirect authenticated users back to the app, while the API client still relies on backend 401s |
 | Initial LLM chat streams over authenticated SSE         | `POST /api/v1/chat/stream` uses fetch-readable `text/event-stream` with bearer auth; this is the simplest long-term fit for one-way model tokens and does not block adding Socket.io later for other realtime workflows |
 | LLM providers live under shared backend services        | Provider implementations, provider tokens, and LangChain adapters are infrastructure concerns reused by API domains, so they live in `server/src/services/llm`; chat-specific orchestration remains in the chat API module |
+| Document vectors are isolated by `userId` payload filters | All users share one Qdrant collection, but every point payload includes `userId` and `documentId`; retrieval and cleanup must always include the authenticated `userId` filter so one user's documents merge only with that user's corpus |
+| Hybrid document ingestion fallback                     | Uploads use BullMQ when `REDIS_URL` is configured; local/dev setups without Redis process the same ingestion flow inline after durable document metadata and file storage are created |
 
 ---
 
@@ -94,6 +96,13 @@ NestJS API  (/api/v1/*)
 - **What happened:** `ALLOWED_ORIGINS` appeared not to take effect even though it was present in `server/.env`.
 - **Root cause:** CORS compares exact browser origins. Vite can move from port `8080` to `8081`, `8082`, etc. when a port is busy, so an origin not listed in `ALLOWED_ORIGINS` is still rejected.
 - **Fix / Prevention:** Keep `ALLOWED_ORIGINS` synchronized with the actual Vite URL, or configure Vite to use a fixed allowed port and restart the Nest server after env changes.
+
+### Nested ternaries reduce UI component readability
+
+- **Area:** client
+- **What happened:** `DocumentFileIcon` used nested ternary expressions to choose icon and color classes, making the component harder to scan and violating project coding rules.
+- **Root cause:** Compact conditional rendering was used where named helper functions made intent clearer.
+- **Fix / Prevention:** Do not use nested ternary operators. Use early returns, `if/else`, lookup maps, or focused helper functions for multi-branch UI decisions.
 
 **Entry format:**
 
@@ -122,6 +131,8 @@ cd client && bun install && bun run dev
 - Backend runs on `http://localhost:3000`
 - Frontend runs on `http://localhost:5173`
 - API prefix: `/api/v1/`
+- Qdrant defaults to `http://127.0.0.1:6333`
+- Document uploads default to `5 MB` on both client and server and are stored under `server/uploads`
 
 ---
 
@@ -142,4 +153,5 @@ cd client && bun install && bun run dev
 | Client UI state            | Zustand only                                                  |
 | Code splitting             | `React.lazy` + `Suspense` for routes and heavy components     |
 | Optional chaining          | Use `?.` when accessing potentially null/undefined properties |
+| No nested ternaries        | Use early returns, `if/else`, lookup maps, or helper functions |
 | Small focused files        | One responsibility per file; no large monolithic files        |
