@@ -62,11 +62,23 @@ export class VectorStoreService {
     documentId: string;
   }): Promise<void> {
     try {
+      const result = await this.client.collectionExists(
+        this.config.QDRANT_COLLECTION,
+      );
+
+      if (!result.exists) {
+        return;
+      }
+
       await this.client.delete(this.config.QDRANT_COLLECTION, {
         wait: true,
         filter: this.createDocumentFilter(params),
       });
     } catch (error) {
+      if (this.isNotFoundError(error)) {
+        return;
+      }
+
       this.logger.warn(
         `Unable to delete Qdrant vectors for document ${params.documentId}: ${this.getErrorMessage(error)}`,
       );
@@ -114,5 +126,9 @@ export class VectorStoreService {
     }
 
     return 'Unknown error';
+  }
+
+  private isNotFoundError(error: unknown): boolean {
+    return this.getErrorMessage(error).toLowerCase().includes('not found');
   }
 }

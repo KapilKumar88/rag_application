@@ -51,7 +51,7 @@ export class DocumentIngestionQueueService implements OnModuleDestroy {
 
   async schedule(job: DocumentIngestionJob): Promise<'queued' | 'inline'> {
     if (!this.queue) {
-      await this.ingestionService.process(job);
+      this.processInline(job);
       return 'inline';
     }
 
@@ -71,7 +71,7 @@ export class DocumentIngestionQueueService implements OnModuleDestroy {
       this.logger.warn(
         `Unable to enqueue document ingestion; processing inline. ${this.getErrorMessage(error)}`,
       );
-      await this.ingestionService.process(job);
+      this.processInline(job);
       return 'inline';
     }
   }
@@ -88,5 +88,14 @@ export class DocumentIngestionQueueService implements OnModuleDestroy {
     }
 
     return 'Unknown error';
+  }
+
+  private processInline(job: DocumentIngestionJob): void {
+    void this.ingestionService.process(job).catch((error: unknown) => {
+      this.logger.error(
+        `Inline document ingestion failed for ${job.documentId}`,
+        error,
+      );
+    });
   }
 }
