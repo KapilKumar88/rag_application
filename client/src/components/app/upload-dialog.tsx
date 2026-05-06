@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Upload, FileText, X, CheckCircle2 } from "lucide-react";
+import { Upload, FileText, X, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,43 +10,83 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { useUploadDocumentMutation } from "@/hooks/api-hooks/documents/use-document-mutations";
 import { toast } from "sonner";
+import { formatBytes } from "@/helpers";
+import fileUploadConfig from "@/config/file-upload.config";
 
-type Pending = { id: string; name: string; size: string; progress: number; done: boolean };
+type PendingStatus = "uploading" | "done" | "failed";
 
-export function UploadDialog({ children }: { children: React.ReactNode }) {
+type Pending = {
+  id: string;
+  name: string;
+  size: string;
+  progress: number;
+  status: PendingStatus;
+  errorMessage?: string;
+};
+
+const acceptedExtensions = fileUploadConfig.ALLOWED_FILE_TYPES.map((ext) =>
+  ext?.toLowerCase()?.trim(),
+);
+
+export function UploadDialog({ children }: Readonly<{ children: React.ReactNode }>) {
   const [open, setOpen] = React.useState(false);
   const [files, setFiles] = React.useState<Pending[]>([]);
   const [dragOver, setDragOver] = React.useState(false);
+  const uploadMutation = useUploadDocumentMutation();
 
   const handleFiles = (list: FileList | null) => {
-    if (!list || !list.length) return;
-    const next: Pending[] = Array.from(list).map((f, i) => ({
-      id: `${Date.now()}-${i}`,
-      name: f.name,
-      size: formatBytes(f.size),
-      progress: 0,
-      done: false,
-    }));
-    setFiles((prev) => [...prev, ...next]);
-    next.forEach((file) => simulateUpload(file.id));
-  };
+    if (!list?.length) return;
+    const maxBytes = fileUploadConfig.DOCUMENT_MAX_UPLOAD_MB * 1024 * 1024;
 
-  const simulateUpload = (id: string) => {
-    let p = 0;
-    const tick = () => {
-      p += Math.random() * 22 + 8;
-      if (p >= 100) {
-        setFiles((prev) =>
-          prev.map((f) => (f.id === id ? { ...f, progress: 100, done: true } : f)),
-        );
-        toast.success("Document uploaded", { description: "Indexing has started." });
+    Array.from(list).forEach((file, index) => {
+      const id = `${Date.now()}-${index}`;
+      const pending: Pending = {
+        id,
+        name: file.name,
+        size: formatBytes(file.size),
+        progress: 0,
+        status: "uploading",
+      };
+
+      setFiles((prev) => [...prev, pending]);
+
+      if (file.size > maxBytes) {
+        markFailed(id, `File must be ${fileUploadConfig.DOCUMENT_MAX_UPLOAD_MB} MB or smaller.`);
         return;
       }
-      setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, progress: p } : f)));
-      setTimeout(tick, 280);
-    };
-    setTimeout(tick, 200);
+
+      if (!isAcceptedFile(file.name)) {
+        markFailed(id, "File type is not supported.");
+        return;
+      }
+
+      void uploadFile(id, file);
+    });
+  };
+
+  const uploadFile = async (id: string, file: File) => {
+    setFiles((prev) => prev.map((item) => (item.id === id ? { ...item, progress: 35 } : item)));
+
+    try {
+      await uploadMutation.mutateAsync(file);
+      setFiles((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, progress: 100, status: "done" } : item)),
+      );
+      toast.success("Document uploaded", { description: "Indexing has started." });
+    } catch (error) {
+      markFailed(id, error instanceof Error ? error.message : "Document upload failed.");
+    }
+  };
+
+  const markFailed = (id: string, errorMessage: string) => {
+    setFiles((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, progress: 100, status: "failed", errorMessage } : item,
+      ),
+    );
+    toast.error("Document upload failed", { description: errorMessage });
   };
 
   return (
@@ -55,7 +95,10 @@ export function UploadDialog({ children }: { children: React.ReactNode }) {
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Upload documents</DialogTitle>
-          <DialogDescription>PDF, DOCX, TXT, CSV, MD — up to 50 MB each.</DialogDescription>
+          <DialogDescription>
+            {fileUploadConfig.ALLOWED_FILE_TYPES.map((ext) => ext.toUpperCase()).join(", ")} — up to{" "}
+            {fileUploadConfig.DOCUMENT_MAX_UPLOAD_MB} MB each.
+          </DialogDescription>
         </DialogHeader>
         <label
           onDragOver={(e) => {
@@ -80,7 +123,9 @@ export function UploadDialog({ children }: { children: React.ReactNode }) {
           <span className="text-sm font-medium text-foreground">
             Drag & drop files, or <span className="text-primary">browse</span>
           </span>
-          <span className="mt-1 text-xs text-muted-foreground">PDF, DOCX, TXT, CSV, MD</span>
+          <span className="mt-1 text-xs text-muted-foreground">
+            {fileUploadConfig.ALLOWED_FILE_TYPES.map((ext) => ext.toUpperCase()).join(", ")}
+          </span>
           <input
             type="file"
             multiple
@@ -98,18 +143,16 @@ export function UploadDialog({ children }: { children: React.ReactNode }) {
                   <FileText className="h-4 w-4 text-muted-foreground" />
                   <span className="flex-1 truncate text-sm">{f.name}</span>
                   <span className="text-xs text-muted-foreground">{f.size}</span>
-                  {f.done ? (
-                    <CheckCircle2 className="h-4 w-4 text-success" />
-                  ) : (
-                    <button
-                      onClick={() => setFiles((prev) => prev.filter((x) => x.id !== f.id))}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
+                  <UploadFileStatusAction
+                    file={f}
+                    isUploading={uploadMutation.isPending}
+                    onRemove={() => setFiles((prev) => prev.filter((x) => x.id !== f.id))}
+                  />
                 </div>
                 <Progress value={f.progress} className="mt-2 h-1.5" />
+                {f.errorMessage && (
+                  <p className="mt-1 text-xs text-destructive">{f.errorMessage}</p>
+                )}
               </div>
             ))}
           </div>
@@ -125,8 +168,34 @@ export function UploadDialog({ children }: { children: React.ReactNode }) {
   );
 }
 
-function formatBytes(b: number) {
-  if (b < 1024) return `${b} B`;
-  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
-  return `${(b / 1024 / 1024).toFixed(1)} MB`;
+function UploadFileStatusAction({
+  file,
+  isUploading,
+  onRemove,
+}: Readonly<{
+  file: Pending;
+  isUploading: boolean;
+  onRemove: () => void;
+}>) {
+  if (file.status === "done") {
+    return <CheckCircle2 className="h-4 w-4 text-success" />;
+  }
+
+  if (file.status === "failed") {
+    return <XCircle className="h-4 w-4 text-destructive" />;
+  }
+
+  if (isUploading) {
+    return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />;
+  }
+
+  return (
+    <button onClick={onRemove} className="text-muted-foreground hover:text-foreground">
+      <X className="h-4 w-4" />
+    </button>
+  );
+}
+
+function isAcceptedFile(fileName: string) {
+  return acceptedExtensions.some((extension) => fileName.toLowerCase().endsWith(extension));
 }

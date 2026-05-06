@@ -8,8 +8,8 @@ const LoginPage = lazy(() => import("@/pages/login"));
 const RegisterPage = lazy(() => import("@/pages/register"));
 const ForgotPasswordPage = lazy(() => import("@/routes/forgot-password"));
 const ResetPasswordPage = lazy(() => import("@/routes/reset-password"));
-const ChatPage = lazy(() => import("@/routes/app.chat"));
-const DocumentsPage = lazy(() => import("@/routes/app.documents"));
+const ChatPage = lazy(() => import("@/pages/chat"));
+const DocumentsPage = lazy(() => import("@/pages/documents"));
 const UsagePage = lazy(() => import("@/routes/app.usage"));
 const SettingsPage = lazy(() => import("@/routes/app.settings"));
 

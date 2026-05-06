@@ -21,6 +21,26 @@ type RequestOptions = {
   signal?: AbortSignal;
 };
 
+function isFormDataBody(body: unknown): body is FormData {
+  return typeof FormData !== "undefined" && body instanceof FormData;
+}
+
+function buildRequestInit(options: RequestOptions): RequestInit {
+  const isFormData = isFormDataBody(options.body);
+
+  return {
+    method: options.method ?? "GET",
+    headers: buildAuthHeaders(isFormData ? {} : { "Content-Type": "application/json" }),
+    body:
+      options.body === undefined
+        ? undefined
+        : isFormData
+          ? options.body
+          : JSON.stringify(options.body),
+    signal: options.signal,
+  };
+}
+
 export function buildApiUrl(path: string): string {
   const normalizedBaseUrl = apiConfig.API_BASE_URL.replace(/\/$/, "");
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
@@ -70,14 +90,7 @@ export function clearSessionOnUnauthorized(status: number): void {
 
 export const apiClient = {
   async request<TResponse>(path: string, options: RequestOptions = {}): Promise<TResponse> {
-    const response = await fetch(buildApiUrl(path), {
-      method: options.method ?? "GET",
-      headers: buildAuthHeaders({
-        "Content-Type": "application/json",
-      }),
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
-      signal: options.signal,
-    });
+    const response = await fetch(buildApiUrl(path), buildRequestInit(options));
     const responseBody = await parseJsonResponse<TResponse | ApiErrorResponse>(response);
 
     if (!response.ok) {

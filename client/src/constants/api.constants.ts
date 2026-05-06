@@ -8,4 +8,9 @@ export const API_ENDPOINTS = Object.freeze({
   CHAT: {
     STREAM: "/v1/chat/stream",
   },
+  DOCUMENTS: {
+    LIST: "/v1/documents",
+    DETAIL: (documentId: string) => `/v1/documents/${documentId}`,
+    REINDEX: (documentId: string) => `/v1/documents/${documentId}/reindex`,
+  },
 });

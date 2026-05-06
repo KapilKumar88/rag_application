@@ -12,6 +12,7 @@ const urlString = z.string().trim().min(1).url();
 const clientEnvSchema = z.object({
   VITE_API_BASE_URL: urlString,
   VITE_APP_NAME: z.string().trim().min(1).default("RAG Assistant"),
+  VITE_DOCUMENT_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(100).default(5),
 });
 
 const result = clientEnvSchema.safeParse(env);
