@@ -49,6 +49,7 @@ export const envSchema = z.object({
   DATABASE_URL: urlString,
   // LLM provider config
   LLM_PROVIDER: z.enum(LlmProvider).default(LlmProvider.OLLAMA),
+  CHAT_SHOW_THINKING: z.coerce.boolean().default(false),
 
   // ollama config
   OLLAMA_BASE_URL: urlString.default('http://127.0.0.1:11434'),

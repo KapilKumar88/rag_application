@@ -15,6 +15,20 @@
       "when": 1777979732350,
       "tag": "0001_woozy_exiles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1778049057366,
+      "tag": "0002_document_bound_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1778052163167,
+      "tag": "0003_chat_message_token_usage",
+      "breakpoints": true
     }
   ]
 }
