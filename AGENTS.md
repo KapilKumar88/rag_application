@@ -26,6 +26,8 @@
 - Never use the `any` type. Always define proper `interface`, `type`, or `enum` for everything.
 - Always use optional chaining (`?.`) when accessing potentially nullable properties.
 - Avoid nested ternary operators — use early returns, `if/else`, or helper variables instead.
+- Never use chained/nested ternary rendering in JSX; extract the condition into an independent statement or focused helper component.
+- Keep function cognitive complexity at or below 15; split complex components/functions into small focused helpers before crossing that limit.
 - Prefer many small, focused files over one large file. Examples:
   - Each database table schema in its own file, with a master index file to aggregate them
   - Separate DTO/validation files per endpoint or feature, not one monolithic file per module
@@ -46,6 +48,7 @@
 ### Frontend (React)
 - Always use **code splitting** (`React.lazy` + `Suspense`) for route-level and heavy components.
 - Manage server state with **TanStack Query** and client/UI state with **Zustand** — do not mix the two.
+- Use the context apis of react where possible.
 
 ---
 

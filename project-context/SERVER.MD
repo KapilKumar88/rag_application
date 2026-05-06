@@ -38,6 +38,7 @@ File: `server/.env`
 | `OLLAMA_CHAT_MODEL` | Default Ollama chat model (default: `llama3.1:8b`) |
 | `OLLAMA_EMBEDDING_MODEL` | Default Ollama embedding model (default: `mxbai-embed-large`) |
 | `OLLAMA_REQUEST_TIMEOUT_MS` | Ollama request timeout in milliseconds (default: `120000`) |
+| `CHAT_SHOW_THINKING` | Emits server-controlled chat progress/thinking SSE events when `true` (default: `false`) |
 | `CHAT_SYSTEM_PROMPT` | Default stateless chat system prompt used by the LLM provider |
 | `DOCUMENT_MAX_UPLOAD_MB` | Backend upload limit in MB (default: `5`) |
 | `DOCUMENT_UPLOAD_DIR` | Original document storage directory (default: `uploads`) |
@@ -108,8 +109,9 @@ Base prefix: `/api/v1/`
 | `user_sessions` | `src/database/schemas/user-sessions.schema.ts` | ✅ Done |
 | `documents` | `src/database/schemas/documents.schema.ts` | ✅ Done |
 | `document_chunks` | `src/database/schemas/document-chunks.schema.ts` | ✅ Done |
-| `conversations` | `src/database/schemas/conversations.schema.ts` | ⬜ Pending |
-| `messages` | `src/database/schemas/messages.schema.ts` | ⬜ Pending |
+| `chat_conversations` | `src/database/schemas/chat-conversations.schema.ts` | ✅ Done |
+| `chat_conversation_documents` | `src/database/schemas/chat-conversation-documents.schema.ts` | ✅ Done |
+| `chat_messages` | `src/database/schemas/chat-messages.schema.ts` | ✅ Done |
 
 ---
 
@@ -152,6 +154,7 @@ Base prefix: `/api/v1/`
 | LLM provider layer under `src/services/llm` | Provider tokens and LangChain adapters are infrastructure, not chat-controller logic; keeping them in `services/llm` makes future providers reusable across RAG, document processing, and chat domains |
 | Qdrant collection shared across users | Every vector payload stores `userId`, `documentId`, `chunkId`, `fileName`, and `chunkIndex`; retrieval and cleanup must always include the authenticated `userId` filter |
 | Original uploads retained | Stored files support re-indexing and future preview/download features; `server/uploads` is gitignored |
+| Chat token usage persistence | Ollama's final streamed usage metadata is stored for cost/usage reporting: `input_tokens` on user messages, `output_tokens` and `total_tokens` on assistant messages |
 
 ---
 

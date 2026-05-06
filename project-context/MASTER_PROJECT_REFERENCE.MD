@@ -75,6 +75,9 @@ NestJS API  (/api/v1/*)
 | LLM providers live under shared backend services        | Provider implementations, provider tokens, and LangChain adapters are infrastructure concerns reused by API domains, so they live in `server/src/services/llm`; chat-specific orchestration remains in the chat API module |
 | Document vectors are isolated by `userId` payload filters | All users share one Qdrant collection, but every point payload includes `userId` and `documentId`; retrieval and cleanup must always include the authenticated `userId` filter so one user's documents merge only with that user's corpus |
 | Hybrid document ingestion fallback                     | Uploads use BullMQ when `REDIS_URL` is configured; local/dev setups without Redis process the same ingestion flow inline after durable document metadata and file storage are created |
+| Chat is persisted and document-bound only              | General chat is intentionally disabled. Users must create a conversation with one or more indexed documents; messages and document attachments are stored in Postgres, while each streamed answer retrieves chunks only from that conversation's selected documents |
+| Chat thinking display is server-controlled             | The backend may emit non-sensitive chat progress events over SSE when `CHAT_SHOW_THINKING=true`; the client renders only events the server sends and cannot enable thinking locally |
+| Chat token usage is stored on messages                 | Ollama usage metadata from the final stream chunk is persisted with chat messages: prompt/input tokens on the user message and completion/total tokens on the assistant message |
 
 ---
 
@@ -154,4 +157,6 @@ cd client && bun install && bun run dev
 | Code splitting             | `React.lazy` + `Suspense` for routes and heavy components     |
 | Optional chaining          | Use `?.` when accessing potentially null/undefined properties |
 | No nested ternaries        | Use early returns, `if/else`, lookup maps, or helper functions |
+| No chained JSX ternaries   | Extract conditional rendering into independent statements or focused helper components |
+| Cognitive complexity limit | Keep every function at or below cognitive complexity 15; split helpers/components before exceeding it |
 | Small focused files        | One responsibility per file; no large monolithic files        |
