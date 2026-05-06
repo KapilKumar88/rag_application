@@ -6,7 +6,11 @@ export const API_ENDPOINTS = Object.freeze({
     REGISTER: "/v1/auth/register",
   },
   CHAT: {
-    STREAM: "/v1/chat/stream",
+    CONVERSATIONS: "/v1/chat/conversations",
+    CONVERSATION_DETAIL: (conversationId: string) => `/v1/chat/conversations/${conversationId}`,
+    CONVERSATION_DOCUMENTS: (conversationId: string) =>
+      `/v1/chat/conversations/${conversationId}/documents`,
+    STREAM: (conversationId: string) => `/v1/chat/conversations/${conversationId}/stream`,
   },
   DOCUMENTS: {
     LIST: "/v1/documents",

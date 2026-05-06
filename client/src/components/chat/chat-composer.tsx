@@ -4,6 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { chatPrompts, defaultChatModel } from "@/constants/chat.constants";
 
 type ChatComposerProps = {
+  disabled?: boolean;
   input: string;
   isEmpty: boolean;
   messageCount: number;
@@ -15,6 +16,7 @@ type ChatComposerProps = {
 };
 
 export function ChatComposer({
+  disabled = false,
   input,
   isEmpty,
   messageCount,
@@ -32,7 +34,7 @@ export function ChatComposer({
             {chatPrompts.slice(0, 3).map((prompt) => (
               <button
                 key={prompt}
-                disabled={streaming}
+                disabled={streaming || disabled}
                 onClick={() => onPrompt(prompt)}
                 className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
               >
@@ -51,10 +53,10 @@ export function ChatComposer({
                 onSend();
               }
             }}
-            placeholder="Ask the local model anything..."
+            placeholder="Ask about the selected documents..."
             className="min-h-11 resize-none border-0 bg-transparent px-2 py-2 text-sm shadow-none focus-visible:ring-0"
             rows={1}
-            disabled={streaming}
+            disabled={streaming || disabled}
           />
           <div className="flex items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -64,7 +66,7 @@ export function ChatComposer({
             <Button
               size="sm"
               onClick={onSend}
-              disabled={!input.trim() || streaming}
+              disabled={!input.trim() || streaming || disabled}
               className="gap-1.5"
             >
               <Send className="h-3.5 w-3.5" /> Send
@@ -72,7 +74,7 @@ export function ChatComposer({
           </div>
         </div>
         <p className="mt-2 text-center text-[11px] text-muted-foreground">
-          Responses come from the configured local model. Always verify important info.
+          Responses use only the documents attached to this chat.
         </p>
       </div>
     </div>

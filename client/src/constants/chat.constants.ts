@@ -1,8 +1,8 @@
 export const defaultChatModel = "llama3.1:8b";
 
 export const chatPrompts = [
-  "Explain retrieval augmented generation in 5 bullets",
-  "Draft a short onboarding checklist",
-  "Summarize the tradeoffs of local LLMs",
-  "Help me design a document Q&A workflow",
+  "Summarize the selected documents",
+  "List the key decisions in these documents",
+  "What risks or blockers are mentioned?",
+  "Create an action-item checklist from the documents",
 ];

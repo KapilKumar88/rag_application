@@ -13,10 +13,10 @@ export function EmptyChatState({ onPrompt }: Readonly<EmptyChatStateProps>) {
           <MessageSquarePlus className="h-6 w-6" />
         </div>
         <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-          Start a new conversation
+          Ask about the selected documents
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Start with a direct question to the configured local model.
+          Responses are grounded only in the documents attached to this chat.
         </p>
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
           {chatPrompts.map((prompt) => (

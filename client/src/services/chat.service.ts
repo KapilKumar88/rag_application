@@ -1,24 +1,72 @@
 import { API_ENDPOINTS } from "@/constants/api.constants";
 import {
   ApiClientError,
+  apiClient,
   buildApiUrl,
   buildAuthHeaders,
   clearSessionOnUnauthorized,
   parseApiErrorResponse,
 } from "@/lib/api-client";
 import { processChatSseStream } from "@/lib/sse-client";
-import type { StreamChatPayload } from "@/types/chat.types";
+import type { ApiSuccessResponse } from "@/types/api.types";
+import type {
+  ChatConversation,
+  ChatConversationDetail,
+  ChatConversationListResponse,
+  CreateChatConversationPayload,
+  StreamChatPayload,
+  UpdateChatConversationDocumentsPayload,
+} from "@/types/chat.types";
 
 type StreamChatOptions = {
+  conversationId: string;
   payload: StreamChatPayload;
   signal: AbortSignal;
   onToken: (content: string) => void;
+  onThinking?: (content: string) => void;
   onError: (message: string) => void;
 };
 
 export const chatService = {
+  listConversations(): Promise<ApiSuccessResponse<ChatConversationListResponse>> {
+    return apiClient.request<ApiSuccessResponse<ChatConversationListResponse>>(
+      API_ENDPOINTS.CHAT.CONVERSATIONS,
+    );
+  },
+
+  createConversation(
+    payload: CreateChatConversationPayload,
+  ): Promise<ApiSuccessResponse<ChatConversation>> {
+    return apiClient.request<ApiSuccessResponse<ChatConversation>>(
+      API_ENDPOINTS.CHAT.CONVERSATIONS,
+      {
+        method: "POST",
+        body: payload,
+      },
+    );
+  },
+
+  getConversation(conversationId: string): Promise<ApiSuccessResponse<ChatConversationDetail>> {
+    return apiClient.request<ApiSuccessResponse<ChatConversationDetail>>(
+      API_ENDPOINTS.CHAT.CONVERSATION_DETAIL(conversationId),
+    );
+  },
+
+  updateConversationDocuments(
+    conversationId: string,
+    payload: UpdateChatConversationDocumentsPayload,
+  ): Promise<ApiSuccessResponse<ChatConversation>> {
+    return apiClient.request<ApiSuccessResponse<ChatConversation>>(
+      API_ENDPOINTS.CHAT.CONVERSATION_DOCUMENTS(conversationId),
+      {
+        method: "PATCH",
+        body: payload,
+      },
+    );
+  },
+
   async streamChat(options: StreamChatOptions): Promise<void> {
-    const response = await fetch(buildApiUrl(API_ENDPOINTS.CHAT.STREAM), {
+    const response = await fetch(buildApiUrl(API_ENDPOINTS.CHAT.STREAM(options.conversationId)), {
       method: "POST",
       headers: buildAuthHeaders({
         "Content-Type": "application/json",

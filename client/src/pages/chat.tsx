@@ -1,21 +1,39 @@
 import * as React from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ChatComposer } from "@/components/chat/chat-composer";
+import { ChatDocumentSelector } from "@/components/chat/chat-document-selector";
 import { ConversationRail } from "@/components/chat/conversation-rail";
-import { EmptyChatState } from "@/components/chat/empty-chat-state";
-import { MessageRow } from "@/components/chat/message-row";
-import { ThinkingRow } from "@/components/chat/thinking-row";
 import { defaultChatModel } from "@/constants/chat.constants";
+import { useCreateChatConversationMutation } from "@/hooks/api-hooks/chat/use-chat-mutations";
+import {
+  chatConversationsQueryKey,
+  useChatConversationQuery,
+} from "@/hooks/api-hooks/chat/use-chat-query";
+import { queryClient } from "@/lib/query-client";
 import { chatService } from "@/services/chat.service";
 
 import type { ChatMessage } from "@/types/chat.types";
+import ResolvedChatView from "@/components/chat/resolved-chat-view";
+import ChatErrorState from "@/components/chat/chat-error-state";
+import ChatLoadingState from "@/components/chat/chat-loading-state";
 
 export default function ChatPage() {
+  const { conversationId } = useParams();
+  const navigate = useNavigate();
+  const createConversationMutation = useCreateChatConversationMutation();
+  const conversationQuery = useChatConversationQuery(conversationId);
+  const conversation = conversationQuery.data?.data;
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
   const [streaming, setStreaming] = React.useState(false);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const abortControllerRef = React.useRef<AbortController | null>(null);
+
+  React.useEffect(() => {
+    if (!streaming) {
+      setMessages(conversation?.messages ?? []);
+    }
+  }, [conversation?.messages, conversationId, streaming]);
 
   React.useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -30,7 +48,18 @@ export default function ChatPage() {
     };
   }, []);
 
+  const createConversation = async (documentIds: string[]) => {
+    try {
+      const response = await createConversationMutation.mutateAsync({ documentIds });
+      navigate(`/app/chat/${response.data.id}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to create chat");
+    }
+  };
+
   const send = async (text?: string) => {
+    if (!conversationId) return;
+
     const content = (text ?? input).trim();
     if (!content || streaming) return;
 
@@ -42,11 +71,13 @@ export default function ChatPage() {
     const assistantMessageId = `a-${timestamp}`;
     const userMsg: ChatMessage = {
       id: `u-${timestamp}`,
+      conversationId,
       role: "user",
       content,
     };
     const assistantMsg: ChatMessage = {
       id: assistantMessageId,
+      conversationId,
       role: "assistant",
       content: "",
     };
@@ -57,6 +88,7 @@ export default function ChatPage() {
 
     try {
       await chatService.streamChat({
+        conversationId,
         payload: {
           message: content,
           model: defaultChatModel,
@@ -65,11 +97,15 @@ export default function ChatPage() {
         onToken: (token) => {
           appendAssistantToken(assistantMessageId, token);
         },
+        onThinking: (thinking) => {
+          appendAssistantThinking(assistantMessageId, thinking);
+        },
         onError: (message) => {
           replaceAssistantContent(assistantMessageId, message);
           toast.error(message);
         },
       });
+      await queryClient.invalidateQueries({ queryKey: chatConversationsQueryKey });
     } catch (error) {
       if (abortController.signal.aborted) {
         return;
@@ -109,49 +145,69 @@ export default function ChatPage() {
     );
   };
 
+  const appendAssistantThinking = (messageId: string, content: string) => {
+    setMessages((currentMessages) =>
+      currentMessages.map((message) =>
+        message.id === messageId
+          ? { ...message, thinking: [...(message.thinking ?? []), content] }
+          : message,
+      ),
+    );
+  };
+
   const startNew = () => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
     setMessages([]);
     setStreaming(false);
+    navigate("/app/chat");
   };
 
   const totalTokens = messages.length * 312;
   const isEmpty = messages.length === 0;
   const showThinkingRow = streaming && messages.at(-1)?.content === "";
   const visibleMessages = showThinkingRow ? messages.slice(0, -1) : messages;
+  const canChat = Boolean(
+    conversation?.documents.some((document) => document.status === "indexed"),
+  );
+  let chatContent: React.ReactNode;
+
+  if (!conversationId) {
+    chatContent = (
+      <ChatDocumentSelector
+        creating={createConversationMutation.isPending}
+        onCreate={(documentIds) => void createConversation(documentIds)}
+      />
+    );
+  } else if (conversationQuery.isLoading) {
+    chatContent = <ChatLoadingState />;
+  } else if (conversationQuery.isError || !conversation) {
+    chatContent = <ChatErrorState onNewChat={startNew} />;
+  } else {
+    chatContent = (
+      <ResolvedChatView
+        canChat={canChat}
+        conversation={conversation}
+        input={input}
+        isEmpty={isEmpty}
+        messageCount={messages.length}
+        messages={visibleMessages}
+        showThinkingRow={showThinkingRow}
+        streaming={streaming}
+        totalTokens={totalTokens}
+        scrollRef={scrollRef}
+        onInputChange={setInput}
+        onPrompt={(prompt) => void send(prompt)}
+        onSend={() => void send()}
+      />
+    );
+  }
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] min-h-0 w-full">
       <ConversationRail onNewChat={startNew} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {isEmpty ? (
-          <EmptyChatState onPrompt={(prompt) => void send(prompt)} />
-        ) : (
-          <div ref={scrollRef} className="flex-1 overflow-y-auto">
-            <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-8">
-              <div className="space-y-6">
-                {visibleMessages.map((message) => (
-                  <MessageRow key={message.id} message={message} />
-                ))}
-                {showThinkingRow && <ThinkingRow />}
-              </div>
-            </div>
-          </div>
-        )}
-
-        <ChatComposer
-          input={input}
-          isEmpty={isEmpty}
-          messageCount={messages.length}
-          streaming={streaming}
-          totalTokens={totalTokens}
-          onInputChange={setInput}
-          onSend={() => void send()}
-          onPrompt={(prompt) => void send(prompt)}
-        />
-      </div>
+      <div className="flex min-w-0 flex-1 flex-col">{chatContent}</div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Copy, FileText, RotateCcw, Sparkles } from "lucide-react";
+import { Brain, Copy, FileText, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +37,19 @@ export function MessageRow({ message }: Readonly<MessageRowProps>) {
               : "border border-border bg-card text-card-foreground"
           }`}
         >
+          {!isUser && message.thinking && message.thinking.length > 0 && (
+            <div className="mb-3 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+              <div className="mb-2 flex items-center gap-1.5 font-medium text-foreground">
+                <Brain className="h-3.5 w-3.5" />
+                Thinking
+              </div>
+              <ol className="space-y-1">
+                {message.thinking.map((item, index) => (
+                  <li key={`${item}-${index}`}>{item}</li>
+                ))}
+              </ol>
+            </div>
+          )}
           {isUser ? (
             <p className="whitespace-pre-wrap">{message.content}</p>
           ) : (

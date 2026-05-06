@@ -7,6 +7,8 @@ type DocumentsContentProps = {
   documents: DocumentItem[];
   isError: boolean;
   isLoading: boolean;
+  selectedDocumentIds?: string[];
+  onSelectionChange?: (documentIds: string[]) => void;
   onDelete: (documentId: string) => void;
   onReindex: (documentId: string) => void;
 };
@@ -15,6 +17,8 @@ export default function DocumentsContent({
   documents,
   isError,
   isLoading,
+  selectedDocumentIds,
+  onSelectionChange,
   onDelete,
   onReindex,
 }: Readonly<DocumentsContentProps>) {
@@ -30,5 +34,13 @@ export default function DocumentsContent({
     return <DocumentsEmptyState />;
   }
 
-  return <DocumentsTable documents={documents} onDelete={onDelete} onReindex={onReindex} />;
+  return (
+    <DocumentsTable
+      documents={documents}
+      selectedDocumentIds={selectedDocumentIds}
+      onSelectionChange={onSelectionChange}
+      onDelete={onDelete}
+      onReindex={onReindex}
+    />
+  );
 }

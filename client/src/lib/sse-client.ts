@@ -4,6 +4,7 @@ import type { ChatStreamEvent } from "@/types/chat.types";
 export type SseStreamHandlers = {
   signal: AbortSignal;
   onToken: (content: string) => void;
+  onThinking?: (content: string) => void;
   onError: (message: string) => void;
 };
 
@@ -13,6 +14,10 @@ function isChatStreamEvent(value: unknown): value is ChatStreamEvent {
   }
 
   if (value.event === "token") {
+    return typeof value.data.content === "string";
+  }
+
+  if (value.event === "thinking") {
     return typeof value.data.content === "string";
   }
 
@@ -79,6 +84,11 @@ export async function processChatSseStream(
 
       if (parsedEvent.event === "token") {
         handlers.onToken(parsedEvent.data.content);
+        continue;
+      }
+
+      if (parsedEvent.event === "thinking") {
+        handlers.onThinking?.(parsedEvent.data.content);
         continue;
       }
 

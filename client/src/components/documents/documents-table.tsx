@@ -1,6 +1,7 @@
 import { Eye, MoreHorizontal, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,16 +25,38 @@ import { formatBytes, formatDate } from "@/helpers";
 
 type DocumentsTableProps = {
   documents: DocumentItem[];
+  selectedDocumentIds?: string[];
+  onSelectionChange?: (documentIds: string[]) => void;
   onDelete: (documentId: string) => void;
   onReindex: (documentId: string) => void;
 };
 
-export function DocumentsTable({ documents, onDelete, onReindex }: Readonly<DocumentsTableProps>) {
+export function DocumentsTable({
+  documents,
+  selectedDocumentIds = [],
+  onSelectionChange,
+  onDelete,
+  onReindex,
+}: Readonly<DocumentsTableProps>) {
+  const toggleSelection = (document: DocumentItem) => {
+    if (!onSelectionChange || document.status !== "indexed") {
+      return;
+    }
+
+    if (selectedDocumentIds.includes(document.id)) {
+      onSelectionChange(selectedDocumentIds.filter((id) => id !== document.id));
+      return;
+    }
+
+    onSelectionChange([...selectedDocumentIds, document.id]);
+  };
+
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
+            {onSelectionChange && <TableHead className="w-10" />}
             <TableHead>Name</TableHead>
             <TableHead className="hidden sm:table-cell">Status</TableHead>
             <TableHead className="hidden md:table-cell">Chunks</TableHead>
@@ -46,6 +69,16 @@ export function DocumentsTable({ documents, onDelete, onReindex }: Readonly<Docu
         <TableBody>
           {documents.map((document) => (
             <TableRow key={document.id}>
+              {onSelectionChange && (
+                <TableCell>
+                  <Checkbox
+                    checked={selectedDocumentIds.includes(document.id)}
+                    disabled={document.status !== "indexed"}
+                    onCheckedChange={() => toggleSelection(document)}
+                    aria-label={`Select ${document.originalFileName}`}
+                  />
+                </TableCell>
+              )}
               <TableCell>
                 <div className="flex items-center gap-3">
                   <DocumentFileIcon extension={document.extension} />
