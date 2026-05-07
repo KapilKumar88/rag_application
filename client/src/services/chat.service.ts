@@ -13,6 +13,7 @@ import type {
   ChatConversation,
   ChatConversationDetail,
   ChatConversationListResponse,
+  ChatStreamEvent,
   CreateChatConversationPayload,
   StreamChatPayload,
   UpdateChatConversationDocumentsPayload,
@@ -24,6 +25,7 @@ type StreamChatOptions = {
   signal: AbortSignal;
   onToken: (content: string) => void;
   onThinking?: (content: string) => void;
+  onMetadata?: (metadata: Extract<ChatStreamEvent, { event: "metadata" }>["data"]) => void;
   onError: (message: string) => void;
 };
 

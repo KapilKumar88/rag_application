@@ -5,6 +5,7 @@ export type SseStreamHandlers = {
   signal: AbortSignal;
   onToken: (content: string) => void;
   onThinking?: (content: string) => void;
+  onMetadata?: (metadata: Extract<ChatStreamEvent, { event: "metadata" }>["data"]) => void;
   onError: (message: string) => void;
 };
 
@@ -23,6 +24,17 @@ function isChatStreamEvent(value: unknown): value is ChatStreamEvent {
 
   if (value.event === "done") {
     return value.data.message === "Complete";
+  }
+
+  if (value.event === "metadata") {
+    return (
+      typeof value.data.requestId === "string" &&
+      Array.isArray(value.data.citations) &&
+      (value.data.confidence === "high" ||
+        value.data.confidence === "medium" ||
+        value.data.confidence === "low") &&
+      Array.isArray(value.data.usedChunks)
+    );
   }
 
   if (value.event === "error") {
@@ -95,6 +107,11 @@ export async function processChatSseStream(
       if (parsedEvent.event === "error") {
         handlers.onError(parsedEvent.data.message);
         return;
+      }
+
+      if (parsedEvent.event === "metadata") {
+        handlers.onMetadata?.(parsedEvent.data);
+        continue;
       }
 
       if (parsedEvent.event === "done") {

@@ -5,8 +5,8 @@ export type FileUploadConfig = {
 
 const fileUploadConfig: FileUploadConfig = Object.freeze({
   DOCUMENT_MAX_UPLOAD_MB: Number(import.meta.env.VITE_DOCUMENT_MAX_UPLOAD_MB ?? 5),
-  ALLOWED_FILE_TYPES: (import.meta.env.VITE_ALLOWED_FILE_TYPES ?? ".pdf,.docx,.txt,.csv,.md").split(
-    ",",
-  ),
+  ALLOWED_FILE_TYPES: (
+    import.meta.env.VITE_ALLOWED_FILE_TYPES ?? ".pdf,.docx,.txt,.csv,.xlsx,.md"
+  ).split(","),
 });
 export default fileUploadConfig;

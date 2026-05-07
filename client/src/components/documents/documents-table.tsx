@@ -61,6 +61,7 @@ export function DocumentsTable({
             <TableHead className="hidden sm:table-cell">Status</TableHead>
             <TableHead className="hidden md:table-cell">Chunks</TableHead>
             <TableHead className="hidden md:table-cell">Vectors</TableHead>
+            <TableHead className="hidden xl:table-cell">Tables</TableHead>
             <TableHead className="hidden lg:table-cell">Size</TableHead>
             <TableHead className="hidden lg:table-cell">Uploaded</TableHead>
             <TableHead className="w-12" />
@@ -101,6 +102,9 @@ export function DocumentsTable({
               </TableCell>
               <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
                 {document.vectorCount ? document.vectorCount.toLocaleString() : "—"}
+              </TableCell>
+              <TableCell className="hidden xl:table-cell text-sm text-muted-foreground">
+                {document.tableCount ? document.tableCount.toLocaleString() : "—"}
               </TableCell>
               <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
                 {formatBytes(document.sizeBytes)}

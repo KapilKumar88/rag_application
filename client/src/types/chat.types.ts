@@ -2,6 +2,33 @@ import type { DocumentItem } from "./document.types";
 
 export type ChatRole = "user" | "assistant";
 
+export type QueryIntent =
+  | "semantic_question"
+  | "exact_lookup"
+  | "summary"
+  | "comparison"
+  | "multi_document_question"
+  | "specific_document_question"
+  | "table_or_number_question"
+  | "code_or_api_question";
+
+export type ConfidenceLevel = "high" | "medium" | "low";
+
+export type Citation = {
+  documentId: string;
+  chunkId: string;
+  fileName: string;
+  pageNumber?: number;
+  sectionTitle?: string;
+  quote?: string;
+};
+
+export type TokenUsage = {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+};
+
 export type ChatMessage = {
   id: string;
   conversationId?: string;
@@ -11,6 +38,11 @@ export type ChatMessage = {
   inputTokens?: number | null;
   outputTokens?: number | null;
   totalTokens?: number | null;
+  requestId?: string | null;
+  citations?: Citation[];
+  confidence?: ConfidenceLevel | null;
+  usedChunkIds?: string[];
+  queryIntent?: QueryIntent | null;
   sources?: string[];
   createdAt?: string;
 };
@@ -34,6 +66,28 @@ export type ChatConversationListResponse = {
 export type StreamChatPayload = {
   message: string;
   model?: string;
+};
+
+export type RagAskPayload = {
+  question: string;
+  documentIds?: string[];
+  conversationId?: string;
+  model?: string;
+};
+
+export type RagAnswer = {
+  requestId: string;
+  answer: string;
+  citations: Citation[];
+  confidence: ConfidenceLevel;
+  usedChunks: string[];
+  tokenUsage?: TokenUsage;
+};
+
+export type RagFeedbackPayload = {
+  requestId: string;
+  feedback: "positive" | "negative" | "neutral";
+  comment?: string;
 };
 
 export type CreateChatConversationPayload = {
@@ -65,6 +119,17 @@ export type ChatStreamDoneEvent = {
   };
 };
 
+export type ChatStreamMetadataEvent = {
+  event: "metadata";
+  data: {
+    requestId: string;
+    citations: Citation[];
+    confidence: ConfidenceLevel;
+    usedChunks: string[];
+    tokenUsage?: TokenUsage;
+  };
+};
+
 export type ChatStreamErrorEvent = {
   event: "error";
   data: {
@@ -75,5 +140,6 @@ export type ChatStreamErrorEvent = {
 export type ChatStreamEvent =
   | ChatStreamTokenEvent
   | ChatStreamThinkingEvent
+  | ChatStreamMetadataEvent
   | ChatStreamDoneEvent
   | ChatStreamErrorEvent;

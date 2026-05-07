@@ -14,7 +14,12 @@ export const API_ENDPOINTS = Object.freeze({
   },
   DOCUMENTS: {
     LIST: "/v1/documents",
+    UPLOAD: "/v1/documents/upload",
     DETAIL: (documentId: string) => `/v1/documents/${documentId}`,
     REINDEX: (documentId: string) => `/v1/documents/${documentId}/reindex`,
+  },
+  RAG: {
+    ASK: "/v1/rag/ask",
+    FEEDBACK: "/v1/rag/feedback",
   },
 });

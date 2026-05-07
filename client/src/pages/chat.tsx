@@ -100,6 +100,9 @@ export default function ChatPage() {
         onThinking: (thinking) => {
           appendAssistantThinking(assistantMessageId, thinking);
         },
+        onMetadata: (metadata) => {
+          applyAssistantMetadata(assistantMessageId, metadata);
+        },
         onError: (message) => {
           replaceAssistantContent(assistantMessageId, message);
           toast.error(message);
@@ -155,6 +158,38 @@ export default function ChatPage() {
     );
   };
 
+  const applyAssistantMetadata = (
+    messageId: string,
+    metadata: {
+      requestId: string;
+      citations: ChatMessage["citations"];
+      confidence: ChatMessage["confidence"];
+      usedChunks: string[];
+      tokenUsage?: {
+        promptTokens: number;
+        completionTokens: number;
+        totalTokens: number;
+      };
+    },
+  ) => {
+    setMessages((currentMessages) =>
+      currentMessages.map((message) =>
+        message.id === messageId
+          ? {
+              ...message,
+              requestId: metadata.requestId,
+              citations: metadata.citations,
+              confidence: metadata.confidence,
+              usedChunkIds: metadata.usedChunks,
+              inputTokens: metadata.tokenUsage?.promptTokens ?? message.inputTokens,
+              outputTokens: metadata.tokenUsage?.completionTokens ?? message.outputTokens,
+              totalTokens: metadata.tokenUsage?.totalTokens ?? message.totalTokens,
+            }
+          : message,
+      ),
+    );
+  };
+
   const startNew = () => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
@@ -163,7 +198,7 @@ export default function ChatPage() {
     navigate("/app/chat");
   };
 
-  const totalTokens = messages.length * 312;
+  const totalTokens = messages.reduce((total, message) => total + (message.totalTokens ?? 0), 0);
   const isEmpty = messages.length === 0;
   const showThinkingRow = streaming && messages.at(-1)?.content === "";
   const visibleMessages = showThinkingRow ? messages.slice(0, -1) : messages;

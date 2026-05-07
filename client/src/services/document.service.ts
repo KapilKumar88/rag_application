@@ -30,7 +30,7 @@ export const documentService = {
     const formData = new FormData();
     formData.append("file", file);
 
-    return apiClient.request<ApiSuccessResponse<DocumentItem>>(API_ENDPOINTS.DOCUMENTS.LIST, {
+    return apiClient.request<ApiSuccessResponse<DocumentItem>>(API_ENDPOINTS.DOCUMENTS.UPLOAD, {
       method: "POST",
       body: formData,
     });
