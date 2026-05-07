@@ -63,6 +63,9 @@ const documentResponseSchema: SchemaObject = {
     'errorMessage',
     'chunkCount',
     'vectorCount',
+    'tableCount',
+    'embeddingModel',
+    'embeddingDimensions',
     'createdAt',
     'updatedAt',
   ],
@@ -80,6 +83,13 @@ const documentResponseSchema: SchemaObject = {
     errorMessage: { type: 'string', nullable: true, example: null },
     chunkCount: { type: 'number', example: 12 },
     vectorCount: { type: 'number', example: 12 },
+    tableCount: { type: 'number', example: 1 },
+    embeddingModel: {
+      type: 'string',
+      nullable: true,
+      example: 'text-embedding-3-large',
+    },
+    embeddingDimensions: { type: 'number', nullable: true, example: 3072 },
     createdAt: { type: 'string', format: 'date-time' },
     updatedAt: { type: 'string', format: 'date-time' },
   },
@@ -95,6 +105,11 @@ const chatMessageResponseSchema: SchemaObject = {
     'inputTokens',
     'outputTokens',
     'totalTokens',
+    'requestId',
+    'citations',
+    'confidence',
+    'usedChunkIds',
+    'queryIntent',
     'createdAt',
   ],
   properties: {
@@ -105,6 +120,31 @@ const chatMessageResponseSchema: SchemaObject = {
     inputTokens: { type: 'number', nullable: true, example: 1709 },
     outputTokens: { type: 'number', nullable: true, example: 593 },
     totalTokens: { type: 'number', nullable: true, example: 2302 },
+    requestId: { type: 'string', format: 'uuid', nullable: true },
+    citations: { type: 'array', items: { type: 'object' } },
+    confidence: {
+      type: 'string',
+      enum: ['high', 'medium', 'low'],
+      nullable: true,
+    },
+    usedChunkIds: {
+      type: 'array',
+      items: { type: 'string', format: 'uuid' },
+    },
+    queryIntent: {
+      type: 'string',
+      enum: [
+        'semantic_question',
+        'exact_lookup',
+        'summary',
+        'comparison',
+        'multi_document_question',
+        'specific_document_question',
+        'table_or_number_question',
+        'code_or_api_question',
+      ],
+      nullable: true,
+    },
     createdAt: { type: 'string', format: 'date-time' },
   },
 };
@@ -307,13 +347,13 @@ export class ChatController {
   })
   @ApiOkResponse({
     description:
-      'Server-sent event stream. Events: thinking, token, done, error. Thinking events are sent only when enabled by server config.',
+      'Server-sent event stream. Events: thinking, token, metadata, done, error. Thinking events are sent only when enabled by server config.',
     content: {
       'text/event-stream': {
         schema: {
           type: 'string',
           example:
-            'event: thinking\\ndata: {"content":"Searching the selected documents for relevant context."}\\n\\nevent: token\\ndata: {"content":"Hello"}\\n\\nevent: done\\ndata: {"message":"Complete"}\\n\\n',
+            'event: thinking\\ndata: {"content":"Running hybrid retrieval across the selected documents."}\\n\\nevent: token\\ndata: {"content":"Hello"}\\n\\nevent: metadata\\ndata: {"requestId":"00000000-0000-0000-0000-000000000000","citations":[],"confidence":"low","usedChunks":[]}\\n\\nevent: done\\ndata: {"message":"Complete"}\\n\\n',
         },
       },
     },

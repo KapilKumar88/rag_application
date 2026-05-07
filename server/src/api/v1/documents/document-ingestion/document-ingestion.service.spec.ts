@@ -1,7 +1,9 @@
+import { Logger } from '@nestjs/common';
+
 import { DocumentIngestionService } from './document-ingestion.service';
 
 import type { Document } from '../../../../database/schemas/documents.schema';
-import type { EmbeddingProvider } from '../../../../services/llm/providers/embedding-provider';
+import type { EmbeddingService } from '../../../../services/llm/embedding.service';
 import type { VectorStoreService } from '../../../../services/vector/vector-store.service';
 import type { DocumentChunkerService } from '../chunk-document/document-chunker.service';
 import type { DocumentParserService } from '../parse-document/document-parser.service';
@@ -23,12 +25,28 @@ function createDocument(): Document {
     errorMessage: null,
     chunkCount: 0,
     vectorCount: 0,
+    tableCount: 0,
+    embeddingModel: null,
+    embeddingDimensions: null,
+    chunkingStrategy: null,
     createdAt: now,
     updatedAt: now,
   };
 }
 
 describe('DocumentIngestionService', () => {
+  let loggerErrorSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    loggerErrorSpy = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    loggerErrorSpy.mockRestore();
+  });
+
   it('stores chunk vectors with user and document isolation payload', async () => {
     const document = createDocument();
     const repository = {
@@ -37,30 +55,68 @@ describe('DocumentIngestionService', () => {
       markFailed: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<DocumentsRepository>;
     const parser = {
-      extractText: jest.fn().mockResolvedValue('first chunk\n\nsecond chunk'),
+      parse: jest.fn().mockResolvedValue({
+        text: 'first chunk\n\nsecond chunk',
+        sections: [
+          {
+            text: 'first chunk',
+            contentType: 'paragraph',
+          },
+          {
+            text: 'second chunk',
+            contentType: 'paragraph',
+          },
+        ],
+        tables: [],
+      }),
     } as unknown as jest.Mocked<DocumentParserService>;
     const chunker = {
-      split: jest.fn().mockResolvedValue(['first chunk', 'second chunk']),
+      chunkParsedDocument: jest.fn().mockResolvedValue({
+        parentSections: [
+          { content: 'first chunk', tokenCount: 3 },
+          { content: 'second chunk', tokenCount: 3 },
+        ],
+        childChunks: [
+          {
+            content: 'first chunk',
+            tokenCount: 3,
+            parentSectionIndex: 0,
+            nextChunkIndex: 1,
+            contentType: 'paragraph',
+            sparseText: 'first chunk',
+          },
+          {
+            content: 'second chunk',
+            tokenCount: 3,
+            parentSectionIndex: 1,
+            previousChunkIndex: 0,
+            contentType: 'paragraph',
+            sparseText: 'second chunk',
+          },
+        ],
+        tables: [],
+      }),
     } as unknown as jest.Mocked<DocumentChunkerService>;
     const vectorStore = {
       deleteDocumentVectors: jest.fn().mockResolvedValue(undefined),
       upsertDocumentVectors: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<VectorStoreService>;
-    const embeddingProvider = {
-      embedDocuments: jest
-        .fn()
-        .mockResolvedValue([
+    const embeddingService = {
+      embedDocuments: jest.fn().mockResolvedValue({
+        vectors: [
           [0.1, 0.2],
           [0.2, 0.3],
-        ]),
-      embedQuery: jest.fn(),
-    } as unknown as jest.Mocked<EmbeddingProvider>;
+        ],
+        model: 'text-embedding-3-large',
+        dimensions: 3072,
+      }),
+    } as unknown as jest.Mocked<EmbeddingService>;
     const service = new DocumentIngestionService(
       repository,
       parser,
       chunker,
       vectorStore,
-      embeddingProvider,
+      embeddingService,
     );
 
     await service.process({
@@ -73,12 +129,20 @@ describe('DocumentIngestionService', () => {
         userId: document.userId,
         documentId: document.id,
         fileName: document.originalFileName,
+        fileType: document.extension,
+        contentType: 'paragraph',
+        embeddingModel: 'text-embedding-3-large',
+        embeddingDimensions: 3072,
         chunkIndex: 0,
       }),
       expect.objectContaining({
         userId: document.userId,
         documentId: document.id,
         fileName: document.originalFileName,
+        fileType: document.extension,
+        contentType: 'paragraph',
+        embeddingModel: 'text-embedding-3-large',
+        embeddingDimensions: 3072,
         chunkIndex: 1,
       }),
     ]);
@@ -86,6 +150,8 @@ describe('DocumentIngestionService', () => {
       expect.objectContaining({
         userId: document.userId,
         documentId: document.id,
+        embeddingModel: 'text-embedding-3-large',
+        embeddingDimensions: 3072,
       }),
     );
     expect(repository.markFailed).not.toHaveBeenCalled();
@@ -99,25 +165,24 @@ describe('DocumentIngestionService', () => {
       markFailed: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<DocumentsRepository>;
     const parser = {
-      extractText: jest.fn().mockRejectedValue(new Error('Cannot parse file')),
+      parse: jest.fn().mockRejectedValue(new Error('Cannot parse file')),
     } as unknown as jest.Mocked<DocumentParserService>;
     const chunker = {
-      split: jest.fn(),
+      chunkParsedDocument: jest.fn(),
     } as unknown as jest.Mocked<DocumentChunkerService>;
     const vectorStore = {
       deleteDocumentVectors: jest.fn().mockResolvedValue(undefined),
       upsertDocumentVectors: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<VectorStoreService>;
-    const embeddingProvider = {
+    const embeddingService = {
       embedDocuments: jest.fn(),
-      embedQuery: jest.fn(),
-    } as unknown as jest.Mocked<EmbeddingProvider>;
+    } as unknown as jest.Mocked<EmbeddingService>;
     const service = new DocumentIngestionService(
       repository,
       parser,
       chunker,
       vectorStore,
-      embeddingProvider,
+      embeddingService,
     );
 
     await service.process({

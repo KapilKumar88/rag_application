@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { and, count, desc, eq, ilike } from 'drizzle-orm';
 
 import { documentChunks } from '../../../database/schemas/document-chunks.schema';
+import { documentParentSections } from '../../../database/schemas/document-parent-sections.schema';
+import { documentTables } from '../../../database/schemas/document-tables.schema';
 import { documents } from '../../../database/schemas/documents.schema';
 import { DatabaseService } from '../../../services/database/database.service';
 
@@ -11,6 +13,8 @@ import type {
   NewDocument,
 } from '../../../database/schemas/documents.schema';
 import type { NewDocumentChunk } from '../../../database/schemas/document-chunks.schema';
+import type { NewDocumentParentSection } from '../../../database/schemas/document-parent-sections.schema';
+import type { NewDocumentTable } from '../../../database/schemas/document-tables.schema';
 
 export type ListDocumentsParams = {
   userId: string;
@@ -104,12 +108,34 @@ export class DocumentsRepository {
         );
 
       await transaction
+        .delete(documentTables)
+        .where(
+          and(
+            eq(documentTables.documentId, params.documentId),
+            eq(documentTables.userId, params.userId),
+          ),
+        );
+
+      await transaction
+        .delete(documentParentSections)
+        .where(
+          and(
+            eq(documentParentSections.documentId, params.documentId),
+            eq(documentParentSections.userId, params.userId),
+          ),
+        );
+
+      await transaction
         .update(documents)
         .set({
           status: 'processing',
           errorMessage: null,
           chunkCount: 0,
           vectorCount: 0,
+          tableCount: 0,
+          embeddingModel: null,
+          embeddingDimensions: null,
+          chunkingStrategy: null,
           updatedAt: new Date(),
         })
         .where(
@@ -124,7 +150,12 @@ export class DocumentsRepository {
   async replaceChunksAndMarkIndexed(params: {
     userId: string;
     documentId: string;
+    parentSections: NewDocumentParentSection[];
     chunks: NewDocumentChunk[];
+    tables: NewDocumentTable[];
+    embeddingModel: string;
+    embeddingDimensions: number;
+    chunkingStrategy: string;
   }): Promise<void> {
     await this.databaseService.instance.transaction(async (transaction) => {
       await transaction
@@ -136,8 +167,36 @@ export class DocumentsRepository {
           ),
         );
 
+      await transaction
+        .delete(documentTables)
+        .where(
+          and(
+            eq(documentTables.documentId, params.documentId),
+            eq(documentTables.userId, params.userId),
+          ),
+        );
+
+      await transaction
+        .delete(documentParentSections)
+        .where(
+          and(
+            eq(documentParentSections.documentId, params.documentId),
+            eq(documentParentSections.userId, params.userId),
+          ),
+        );
+
+      if (params.parentSections.length > 0) {
+        await transaction
+          .insert(documentParentSections)
+          .values(params.parentSections);
+      }
+
       if (params.chunks.length > 0) {
         await transaction.insert(documentChunks).values(params.chunks);
+      }
+
+      if (params.tables.length > 0) {
+        await transaction.insert(documentTables).values(params.tables);
       }
 
       await transaction
@@ -147,6 +206,10 @@ export class DocumentsRepository {
           errorMessage: null,
           chunkCount: params.chunks.length,
           vectorCount: params.chunks.length,
+          tableCount: params.tables.length,
+          embeddingModel: params.embeddingModel,
+          embeddingDimensions: params.embeddingDimensions,
+          chunkingStrategy: params.chunkingStrategy,
           updatedAt: new Date(),
         })
         .where(
@@ -170,6 +233,10 @@ export class DocumentsRepository {
         errorMessage: params.errorMessage,
         chunkCount: 0,
         vectorCount: 0,
+        tableCount: 0,
+        embeddingModel: null,
+        embeddingDimensions: null,
+        chunkingStrategy: null,
         updatedAt: new Date(),
       })
       .where(

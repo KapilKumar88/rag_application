@@ -140,6 +140,9 @@ export class DocumentsService {
         errorMessage: null,
         chunkCount: 0,
         vectorCount: 0,
+        tableCount: 0,
+        embeddingModel: null,
+        embeddingDimensions: null,
         updatedAt: new Date(),
       }),
     };
@@ -202,6 +205,9 @@ export class DocumentsService {
       errorMessage: document.errorMessage,
       chunkCount: document.chunkCount,
       vectorCount: document.vectorCount,
+      tableCount: document.tableCount,
+      embeddingModel: document.embeddingModel,
+      embeddingDimensions: document.embeddingDimensions,
       createdAt: document.createdAt.toISOString(),
       updatedAt: document.updatedAt.toISOString(),
     };

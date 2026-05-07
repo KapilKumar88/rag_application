@@ -53,6 +53,9 @@ const documentResponseSchema: SchemaObject = {
     'errorMessage',
     'chunkCount',
     'vectorCount',
+    'tableCount',
+    'embeddingModel',
+    'embeddingDimensions',
     'createdAt',
     'updatedAt',
   ],
@@ -70,6 +73,13 @@ const documentResponseSchema: SchemaObject = {
     errorMessage: { type: 'string', nullable: true, example: null },
     chunkCount: { type: 'number', example: 12 },
     vectorCount: { type: 'number', example: 12 },
+    tableCount: { type: 'number', example: 1 },
+    embeddingModel: {
+      type: 'string',
+      nullable: true,
+      example: 'text-embedding-3-large',
+    },
+    embeddingDimensions: { type: 'number', nullable: true, example: 3072 },
     createdAt: { type: 'string', format: 'date-time' },
     updatedAt: { type: 'string', format: 'date-time' },
   },
@@ -117,6 +127,51 @@ export class DocumentsController {
   @ApiCommonErrorResponses()
   @HttpCode(HttpStatus.CREATED)
   uploadDocument(
+    @CurrentUser() user: AuthUserResponse,
+    @UploadedFile() file: UploadedDocumentFile | undefined,
+  ) {
+    return this.documentsService.uploadDocument({
+      userId: user.id,
+      file,
+    });
+  }
+
+  @Post('upload')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({ summary: 'Upload and index a document' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  @ApiCreatedResponse({
+    description: 'Document uploaded successfully',
+    schema: apiSuccessResponseSchema({
+      message: 'Document uploaded successfully',
+      dataSchema: documentResponseSchema,
+    }),
+  })
+  @ApiPayloadTooLargeResponse({
+    description: 'Uploaded document exceeds the configured size limit',
+    schema: apiErrorResponseSchema({
+      message: 'Document file must be 5 MB or smaller',
+    }),
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Authentication required',
+    schema: apiErrorResponseSchema({ message: 'Authentication required' }),
+  })
+  @ApiCommonErrorResponses()
+  @HttpCode(HttpStatus.CREATED)
+  uploadDocumentAlias(
     @CurrentUser() user: AuthUserResponse,
     @UploadedFile() file: UploadedDocumentFile | undefined,
   ) {

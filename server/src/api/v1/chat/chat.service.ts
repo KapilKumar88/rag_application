@@ -6,17 +6,9 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 
-import {
-  CHAT_LLM_PROVIDER,
-  type ChatLlmProvider,
-  type ChatTokenUsage,
-} from '../../../services/llm/providers/chat-llm-provider';
-import {
-  EMBEDDING_PROVIDER,
-  type EmbeddingProvider,
-} from '../../../services/llm/providers/embedding-provider';
-import { VectorStoreService } from '../../../services/vector/vector-store.service';
 import llmConfig from '../../../config/llm.config';
+import { isRecord } from '../../../common/helpers';
+import { RagPipelineRouterService } from '../rag/rag-pipeline/rag-pipeline-router.service';
 import { ChatRepository } from './chat.repository';
 
 import type { StreamChatDto } from './dto/stream-chat.dto';
@@ -32,8 +24,12 @@ import type {
 import type { DocumentResponse } from '../../../types/document-response.types';
 import type { Document } from '../../../database/schemas/documents.schema';
 import type { ChatMessage } from '../../../database/schemas';
-import type { VectorSearchResult } from '../../../services/vector/vector-store.service';
 import type { ConfigType } from '@nestjs/config';
+import type {
+  Citation,
+  ConfidenceLevel,
+  TokenUsage,
+} from '../../../types/rag.types';
 
 export type ChatStreamEvent =
   | {
@@ -55,18 +51,21 @@ export type ChatStreamEvent =
       };
     }
   | {
+      event: 'metadata';
+      data: {
+        requestId: string;
+        citations: Citation[];
+        confidence: ConfidenceLevel;
+        usedChunks: string[];
+        tokenUsage?: TokenUsage;
+      };
+    }
+  | {
       event: 'error';
       data: {
         message: string;
       };
     };
-
-type RetrievalChunk = VectorSearchResult & {
-  content: string;
-};
-
-const noRelevantContextMessage =
-  'The selected documents do not contain enough information to answer that question.';
 
 @Injectable()
 export class ChatService {
@@ -74,11 +73,7 @@ export class ChatService {
 
   constructor(
     private readonly chatRepository: ChatRepository,
-    private readonly vectorStoreService: VectorStoreService,
-    @Inject(CHAT_LLM_PROVIDER)
-    private readonly llmProvider: ChatLlmProvider,
-    @Inject(EMBEDDING_PROVIDER)
-    private readonly embeddingProvider: EmbeddingProvider,
+    private readonly ragPipelineRouter: RagPipelineRouterService,
     @Inject(llmConfig.KEY)
     private readonly config: ConfigType<typeof llmConfig>,
   ) {}
@@ -243,101 +238,72 @@ export class ChatService {
       });
 
       yield* this.createThinkingEvent(
-        'Searching the selected documents for relevant context.',
+        'Running hybrid retrieval across the selected documents.',
       );
 
-      const chunks = await this.retrieveRelevantChunks({
+      const result = await this.ragPipelineRouter.run({
         userId: params.userId,
+        conversationId: params.conversationId,
         documentIds,
-        message: params.payload.message,
+        question: params.payload.message,
+        model: params.payload.model,
       });
 
-      if (chunks.length === 0) {
-        yield* this.createThinkingEvent(
-          'No relevant document sections were found for this question.',
-        );
+      yield* this.createThinkingEvent(
+        `Selected ${result.usedChunks.length} grounded context chunk${result.usedChunks.length === 1 ? '' : 's'}.`,
+      );
+      yield* this.createThinkingEvent(
+        'Generating a grounded answer with citations.',
+      );
 
-        await this.chatRepository.addMessage({
-          userId: params.userId,
-          conversationId: params.conversationId,
-          role: 'assistant',
-          content: noRelevantContextMessage,
-        });
-
-        yield {
-          event: 'token',
-          data: { content: noRelevantContextMessage },
-        };
-        yield {
-          event: 'done',
-          data: { message: 'Complete' },
-        };
+      if (params.signal.aborted) {
         return;
       }
 
-      yield* this.createThinkingEvent(
-        `Found ${chunks.length} relevant document section${chunks.length === 1 ? '' : 's'}.`,
-      );
-      yield* this.createThinkingEvent(
-        'Generating an answer from the retrieved document context.',
-      );
+      yield {
+        event: 'token',
+        data: { content: result.answer },
+      };
 
-      let assistantContent = '';
-      let tokenUsage: ChatTokenUsage | null = null;
-
-      for await (const event of this.llmProvider.stream({
-        message: params.payload.message,
-        model: params.payload.model,
-        context: this.createRetrievalContext(chunks),
-        signal: params.signal,
-      })) {
-        if (params.signal.aborted) {
-          return;
-        }
-
-        if (event.type === 'usage') {
-          tokenUsage = event.usage;
-          continue;
-        }
-
-        assistantContent = `${assistantContent}${event.content}`;
-
-        yield {
-          event: 'token',
-          data: { content: event.content },
-        };
+      if (result.tokenUsage) {
+        await this.chatRepository.updateMessageTokenUsage({
+          userId: params.userId,
+          messageId: userMessage.id,
+          inputTokens: result.tokenUsage.promptTokens,
+          outputTokens: null,
+          totalTokens: null,
+        });
       }
 
-      if (!params.signal.aborted) {
-        const finalContent = assistantContent.trim();
+      await this.chatRepository.addMessage({
+        userId: params.userId,
+        conversationId: params.conversationId,
+        role: 'assistant',
+        content: result.answer,
+        inputTokens: null,
+        outputTokens: result.tokenUsage?.completionTokens ?? null,
+        totalTokens: result.tokenUsage?.totalTokens ?? null,
+        requestId: result.requestId,
+        citations: result.citations.map((citation) => ({ ...citation })),
+        confidence: result.confidence,
+        usedChunkIds: result.usedChunks,
+        queryIntent: result.queryIntent,
+      });
 
-        if (finalContent) {
-          if (tokenUsage) {
-            await this.chatRepository.updateMessageTokenUsage({
-              userId: params.userId,
-              messageId: userMessage.id,
-              inputTokens: tokenUsage.inputTokens,
-              outputTokens: null,
-              totalTokens: null,
-            });
-          }
-
-          await this.chatRepository.addMessage({
-            userId: params.userId,
-            conversationId: params.conversationId,
-            role: 'assistant',
-            content: finalContent,
-            inputTokens: null,
-            outputTokens: tokenUsage?.outputTokens ?? null,
-            totalTokens: tokenUsage?.totalTokens ?? null,
-          });
-        }
-
-        yield {
-          event: 'done',
-          data: { message: 'Complete' },
-        };
-      }
+      yield {
+        event: 'metadata',
+        data: {
+          requestId: result.requestId,
+          citations: result.citations,
+          confidence: result.confidence,
+          usedChunks: result.usedChunks,
+          tokenUsage: result.tokenUsage,
+        },
+      };
+      yield {
+        event: 'done',
+        data: { message: 'Complete' },
+      };
     } catch (error) {
       if (params.signal.aborted) {
         return;
@@ -394,52 +360,6 @@ export class ChatService {
         documents.find((document) => document.id === documentId),
       )
       .filter((document): document is Document => Boolean(document));
-  }
-
-  private async retrieveRelevantChunks(params: {
-    userId: string;
-    documentIds: string[];
-    message: string;
-  }): Promise<RetrievalChunk[]> {
-    const vector = await this.embeddingProvider.embedQuery(params.message);
-    const matches = await this.vectorStoreService.searchSimilarChunks({
-      userId: params.userId,
-      documentIds: params.documentIds,
-      vector,
-      limit: 8,
-    });
-    const chunkIds = matches.map((match) => match.chunkId);
-    const chunks = await this.chatRepository.findChunksByIdsForUser({
-      userId: params.userId,
-      chunkIds,
-    });
-
-    return matches
-      .map((match) => {
-        const chunk = chunks.find((item) => item.id === match.chunkId);
-
-        if (!chunk) {
-          return null;
-        }
-
-        return {
-          ...match,
-          content: chunk.content,
-        };
-      })
-      .filter((chunk): chunk is RetrievalChunk => Boolean(chunk));
-  }
-
-  private createRetrievalContext(chunks: RetrievalChunk[]): string {
-    return chunks
-      .map((chunk, index) => {
-        const sourceNumber = index + 1;
-
-        return `[Source ${sourceNumber}: ${chunk.fileName}, chunk ${chunk.chunkIndex + 1}]
-${chunk.content}`;
-      })
-      .join('\n\n')
-      .slice(0, 12000);
   }
 
   private *createThinkingEvent(content: string): Iterable<ChatStreamEvent> {
@@ -510,6 +430,9 @@ ${chunk.content}`;
       errorMessage: document.errorMessage,
       chunkCount: document.chunkCount,
       vectorCount: document.vectorCount,
+      tableCount: document.tableCount,
+      embeddingModel: document.embeddingModel,
+      embeddingDimensions: document.embeddingDimensions,
       createdAt: document.createdAt.toISOString(),
       updatedAt: document.updatedAt.toISOString(),
     };
@@ -524,7 +447,69 @@ ${chunk.content}`;
       inputTokens: message.inputTokens,
       outputTokens: message.outputTokens,
       totalTokens: message.totalTokens,
+      requestId: message.requestId,
+      citations: this.toCitations(message.citations),
+      confidence: message.confidence,
+      usedChunkIds: this.toStringArray(message.usedChunkIds),
+      queryIntent: message.queryIntent,
       createdAt: message.createdAt.toISOString(),
     };
+  }
+
+  private toCitations(value: unknown): Citation[] {
+    if (!Array.isArray(value)) {
+      return [];
+    }
+
+    return value
+      .map((item) => this.toCitation(item))
+      .filter((item): item is Citation => Boolean(item));
+  }
+
+  private toCitation(value: unknown): Citation | null {
+    if (!this.isCitationRecord(value)) {
+      return null;
+    }
+
+    const citation: Citation = {
+      documentId: value.documentId,
+      chunkId: value.chunkId,
+      fileName: value.fileName,
+    };
+
+    if (typeof value.pageNumber === 'number') {
+      citation.pageNumber = value.pageNumber;
+    }
+
+    if (typeof value.sectionTitle === 'string') {
+      citation.sectionTitle = value.sectionTitle;
+    }
+
+    if (typeof value.quote === 'string') {
+      citation.quote = value.quote;
+    }
+
+    return citation;
+  }
+
+  private isCitationRecord(value: unknown): value is Record<string, unknown> & {
+    documentId: string;
+    chunkId: string;
+    fileName: string;
+  } {
+    return (
+      isRecord(value) &&
+      typeof value.documentId === 'string' &&
+      typeof value.chunkId === 'string' &&
+      typeof value.fileName === 'string'
+    );
+  }
+
+  private toStringArray(value: unknown): string[] {
+    if (!Array.isArray(value)) {
+      return [];
+    }
+
+    return value.filter((item): item is string => typeof item === 'string');
   }
 }
