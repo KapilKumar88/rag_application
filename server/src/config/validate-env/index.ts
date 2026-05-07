@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import { parseCsvString } from '../../common/helpers';
-import { LlmProvider } from '../llm.config';
 import { RagEmbeddingProvider } from '../rag.config';
+import { LlmProvider } from '../llm.config';
 
 const urlString = z
   .string()
@@ -101,9 +101,17 @@ export const envSchema = z.object({
   RAG_EMBEDDING_PROVIDER: z
     .enum(RagEmbeddingProvider)
     .default(RagEmbeddingProvider.OLLAMA),
-  RAG_EMBEDDING_MODEL: z.string().trim().min(1),
+  RAG_EMBEDDING_MODEL: z
+    .string()
+    .trim()
+    .min(1)
+    .default('text-embedding-3-large'),
   RAG_EMBEDDING_DIMENSIONS: z.coerce.number().int().min(1).default(3072),
-  RAG_FALLBACK_EMBEDDING_MODEL: z.string().trim().min(1),
+  RAG_FALLBACK_EMBEDDING_MODEL: z
+    .string()
+    .trim()
+    .min(1)
+    .default('text-embedding-3-small'),
   RAG_FALLBACK_EMBEDDING_DIMENSIONS: z.coerce
     .number()
     .int()

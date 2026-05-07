@@ -3,8 +3,11 @@ import { registerAs } from '@nestjs/config';
 import { getValidatedEnv } from './validate-env';
 
 export enum RagEmbeddingProvider {
+  ANTHROPIC = 'anthropic',
+  DEEPSEEK = 'deepseek',
   OPENAI = 'openai',
   OLLAMA = 'ollama',
+  QWEN = 'qwen',
 }
 
 export enum RagRerankerProvider {

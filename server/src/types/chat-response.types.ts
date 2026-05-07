@@ -1,4 +1,5 @@
 import type { DocumentResponse } from './document-response.types';
+import type { Citation, ConfidenceLevel, QueryIntent } from './rag.types';
 import type {
   ChatConversation,
   ChatMessage,
@@ -13,6 +14,11 @@ export type ChatMessageResponse = {
   inputTokens: number | null;
   outputTokens: number | null;
   totalTokens: number | null;
+  requestId: string | null;
+  citations: Citation[];
+  confidence: ConfidenceLevel | null;
+  usedChunkIds: string[];
+  queryIntent: QueryIntent | null;
   createdAt: string;
 };
 

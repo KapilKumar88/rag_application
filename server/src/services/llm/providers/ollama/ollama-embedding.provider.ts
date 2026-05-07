@@ -6,19 +6,46 @@ import {
 import { OllamaEmbeddings } from '@langchain/ollama';
 
 import llmConfig from '../../../../config/llm.config';
-import type { EmbeddingProvider } from '../embedding-provider';
+import { RagEmbeddingProvider } from '../../../../config/rag.config';
+import type {
+  EmbeddingBatchResult,
+  EmbeddingProvider,
+  EmbeddingQueryResult,
+} from '../embedding-provider';
 import type { ConfigType } from '@nestjs/config';
 
 @Injectable()
 export class OllamaEmbeddingProvider implements EmbeddingProvider {
+  readonly name = RagEmbeddingProvider.OLLAMA;
+
   constructor(
     @Inject(llmConfig.KEY)
     private readonly config: ConfigType<typeof llmConfig>,
   ) {}
 
-  async embedDocuments(texts: string[]): Promise<number[][]> {
+  isConfigured(): boolean {
+    return Boolean(
+      this.config.OLLAMA_BASE_URL && this.config.OLLAMA_EMBEDDING_MODEL,
+    );
+  }
+
+  getModelName(): string {
+    return this.config.OLLAMA_EMBEDDING_MODEL;
+  }
+
+  getDimensions(): number {
+    return 0;
+  }
+
+  async embedDocuments(texts: string[]): Promise<EmbeddingBatchResult> {
     try {
-      return await this.createEmbeddings().embedDocuments(texts);
+      const vectors = await this.createEmbeddings().embedDocuments(texts);
+
+      return {
+        vectors,
+        model: this.getModelName(),
+        dimensions: vectors[0]?.length ?? this.getDimensions(),
+      };
     } catch {
       throw new ServiceUnavailableException({
         success: false,
@@ -29,9 +56,15 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     }
   }
 
-  async embedQuery(text: string): Promise<number[]> {
+  async embedQuery(text: string): Promise<EmbeddingQueryResult> {
     try {
-      return await this.createEmbeddings().embedQuery(text);
+      const vector = await this.createEmbeddings().embedQuery(text);
+
+      return {
+        vector,
+        model: this.getModelName(),
+        dimensions: vector.length,
+      };
     } catch {
       throw new ServiceUnavailableException({
         success: false,

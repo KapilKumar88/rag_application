@@ -10,6 +10,9 @@ export type DocumentResponse = {
   errorMessage: string | null;
   chunkCount: number;
   vectorCount: number;
+  tableCount: number;
+  embeddingModel: string | null;
+  embeddingDimensions: number | null;
   createdAt: string;
   updatedAt: string;
 };

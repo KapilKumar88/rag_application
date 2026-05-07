@@ -5,13 +5,23 @@ import vectorConfig from '../../config/vector.config';
 
 import type { ConfigType } from '@nestjs/config';
 import type { Schemas } from '@qdrant/js-client-rest';
+import type { ChunkContentType } from '../../types/rag.types';
 
 export type VectorPointPayload = {
   userId: string;
   documentId: string;
   chunkId: string;
   fileName: string;
+  fileType: string;
   chunkIndex: number;
+  pageNumber?: number;
+  sectionTitle?: string;
+  parentSectionId?: string;
+  previousChunkId?: string;
+  nextChunkId?: string;
+  contentType: ChunkContentType;
+  embeddingModel: string;
+  embeddingDimensions: number;
 };
 
 export type VectorPoint = VectorPointPayload & {
@@ -43,6 +53,8 @@ export class VectorStoreService {
       return;
     }
 
+    this.logger.debug(`Upserting ${points.length} document vectors`);
+
     await this.ensureCollection(points[0].vector.length);
 
     await this.client.upsert(this.config.QDRANT_COLLECTION, {
@@ -55,7 +67,16 @@ export class VectorStoreService {
           documentId: point.documentId,
           chunkId: point.chunkId,
           fileName: point.fileName,
+          fileType: point.fileType,
           chunkIndex: point.chunkIndex,
+          pageNumber: point.pageNumber,
+          sectionTitle: point.sectionTitle,
+          parentSectionId: point.parentSectionId,
+          previousChunkId: point.previousChunkId,
+          nextChunkId: point.nextChunkId,
+          contentType: point.contentType,
+          embeddingModel: point.embeddingModel,
+          embeddingDimensions: point.embeddingDimensions,
         },
       })),
     });
@@ -94,6 +115,7 @@ export class VectorStoreService {
     documentIds: string[];
     vector: number[];
     limit: number;
+    contentType?: ChunkContentType;
   }): Promise<VectorSearchResult[]> {
     if (params.documentIds.length === 0 || params.vector.length === 0) {
       return [];
@@ -174,22 +196,37 @@ export class VectorStoreService {
   private createConversationFilter(params: {
     userId: string;
     documentIds: string[];
+    contentType?: ChunkContentType;
   }): Schemas['Filter'] {
+    const must: Schemas['Condition'][] = [
+      {
+        key: 'userId',
+        match: { value: params.userId },
+      },
+      {
+        key: 'documentId',
+        match: this.createDocumentIdMatch(params.documentIds),
+      },
+    ];
+
+    if (params.contentType) {
+      must.push({
+        key: 'contentType',
+        match: { value: params.contentType },
+      });
+    }
+
     return {
-      must: [
-        {
-          key: 'userId',
-          match: { value: params.userId },
-        },
-        {
-          key: 'documentId',
-          match:
-            params.documentIds.length === 1
-              ? { value: params.documentIds[0] }
-              : { any: params.documentIds },
-        },
-      ],
+      must,
     };
+  }
+
+  private createDocumentIdMatch(documentIds: string[]): Schemas['Match'] {
+    if (documentIds.length === 1) {
+      return { value: documentIds[0] };
+    }
+
+    return { any: documentIds };
   }
 
   private toVectorSearchResult(params: {
@@ -206,14 +243,25 @@ export class VectorStoreService {
     const documentId = this.getPayloadString(payload, 'documentId');
     const chunkId = this.getPayloadString(payload, 'chunkId');
     const fileName = this.getPayloadString(payload, 'fileName');
+    const fileType = this.getPayloadString(payload, 'fileType');
     const chunkIndex = this.getPayloadNumber(payload, 'chunkIndex');
+    const contentType = this.getPayloadContentType(payload, 'contentType');
+    const embeddingModel = this.getPayloadString(payload, 'embeddingModel');
+    const embeddingDimensions = this.getPayloadNumber(
+      payload,
+      'embeddingDimensions',
+    );
 
     if (
       !userId ||
       !documentId ||
       !chunkId ||
       !fileName ||
-      chunkIndex === null
+      !fileType ||
+      chunkIndex === null ||
+      !contentType ||
+      !embeddingModel ||
+      embeddingDimensions === null
     ) {
       return null;
     }
@@ -223,7 +271,22 @@ export class VectorStoreService {
       documentId,
       chunkId,
       fileName,
+      fileType,
       chunkIndex,
+      pageNumber: this.getPayloadOptionalNumber(payload, 'pageNumber'),
+      sectionTitle: this.getPayloadOptionalString(payload, 'sectionTitle'),
+      parentSectionId: this.getPayloadOptionalString(
+        payload,
+        'parentSectionId',
+      ),
+      previousChunkId: this.getPayloadOptionalString(
+        payload,
+        'previousChunkId',
+      ),
+      nextChunkId: this.getPayloadOptionalString(payload, 'nextChunkId'),
+      contentType,
+      embeddingModel,
+      embeddingDimensions,
       score: params.score,
     };
   }
@@ -244,6 +307,40 @@ export class VectorStoreService {
     const value = payload[key];
 
     return typeof value === 'number' ? value : null;
+  }
+
+  private getPayloadOptionalString(
+    payload: Record<string, unknown>,
+    key: keyof VectorPointPayload,
+  ): string | undefined {
+    return this.getPayloadString(payload, key) ?? undefined;
+  }
+
+  private getPayloadOptionalNumber(
+    payload: Record<string, unknown>,
+    key: keyof VectorPointPayload,
+  ): number | undefined {
+    return this.getPayloadNumber(payload, key) ?? undefined;
+  }
+
+  private getPayloadContentType(
+    payload: Record<string, unknown>,
+    key: keyof VectorPointPayload,
+  ): ChunkContentType | null {
+    const value = payload[key];
+
+    if (
+      value === 'paragraph' ||
+      value === 'table' ||
+      value === 'image_ocr' ||
+      value === 'code' ||
+      value === 'heading' ||
+      value === 'list'
+    ) {
+      return value;
+    }
+
+    return null;
   }
 
   private getErrorMessage(error: unknown): string {
