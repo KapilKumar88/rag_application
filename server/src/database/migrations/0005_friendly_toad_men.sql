@@ -1,0 +1,2 @@
+-- No-op migration generated to synchronize Drizzle snapshot metadata after
+-- the manual high-accuracy RAG migration in 0004_high_accuracy_rag.sql.

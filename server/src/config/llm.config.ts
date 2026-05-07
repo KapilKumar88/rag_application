@@ -4,6 +4,7 @@ import { getValidatedEnv } from './validate-env';
 
 export enum LlmProvider {
   OLLAMA = 'ollama',
+  OPENAI = 'openai',
 }
 
 export type LlmConfig = {

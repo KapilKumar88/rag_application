@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { parseCsvString } from '../../common/helpers';
 import { LlmProvider } from '../llm.config';
+import { RagEmbeddingProvider } from '../rag.config';
 
 const urlString = z
   .string()
@@ -62,6 +63,14 @@ export const envSchema = z.object({
     .max(600000)
     .default(120000),
 
+  // OPEN AI config
+  OPENAI_API_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : undefined)),
+  OPENAI_BASE_URL: urlString.default('https://api.openai.com/v1'),
+
   // redis config
   REDIS_URL: optionalUrlString,
 
@@ -82,10 +91,48 @@ export const envSchema = z.object({
     '.docx',
     '.txt',
     '.csv',
+    '.xlsx',
     '.md',
   ]),
   DOCUMENT_CHUNK_SIZE: z.coerce.number().int().min(200).max(8000).default(1000),
   DOCUMENT_CHUNK_OVERLAP: z.coerce.number().int().min(0).max(2000).default(200),
+
+  // RAG config
+  RAG_EMBEDDING_PROVIDER: z
+    .enum(RagEmbeddingProvider)
+    .default(RagEmbeddingProvider.OLLAMA),
+  RAG_EMBEDDING_MODEL: z.string().trim().min(1),
+  RAG_EMBEDDING_DIMENSIONS: z.coerce.number().int().min(1).default(3072),
+  RAG_FALLBACK_EMBEDDING_MODEL: z.string().trim().min(1),
+  RAG_FALLBACK_EMBEDDING_DIMENSIONS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(1536),
+  RAG_DISTANCE_METRIC: z.literal('cosine').default('cosine'),
+  RAG_SEARCH_MODE: z.literal('hybrid').default('hybrid'),
+  RAG_INITIAL_TOP_K: z.coerce.number().int().min(1).max(100).default(50),
+  RAG_RERANK_TOP_K: z.coerce.number().int().min(1).max(100).default(50),
+  RAG_FINAL_CONTEXT_MIN: z.coerce.number().int().min(1).max(20).default(6),
+  RAG_FINAL_CONTEXT_MAX: z.coerce.number().int().min(1).max(20).default(10),
+  RAG_DENSE_WEIGHT: z.coerce.number().min(0).max(1).default(0.6),
+  RAG_SPARSE_WEIGHT: z.coerce.number().min(0).max(1).default(0.4),
+  RAG_RERANKER_PROVIDER: z.enum(['local', 'disabled']).default('local'),
+  RAG_CHUNK_SIZE: z.coerce.number().int().min(200).max(2000).default(800),
+  RAG_CHUNK_OVERLAP: z.coerce.number().int().min(0).max(400).default(120),
+  RAG_PARENT_CHUNK_SIZE: z.coerce
+    .number()
+    .int()
+    .min(600)
+    .max(4000)
+    .default(1600),
+  RAG_CHILD_CHUNK_SIZE: z.coerce.number().int().min(150).max(1000).default(450),
+  RAG_CONTEXT_TOKEN_BUDGET: z.coerce
+    .number()
+    .int()
+    .min(1000)
+    .max(50000)
+    .default(12000),
 });
 
 export type AppEnvironment = z.infer<typeof envSchema>;

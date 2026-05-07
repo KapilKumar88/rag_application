@@ -34,6 +34,10 @@ export const documents = pgTable(
     errorMessage: text('error_message'),
     chunkCount: integer('chunk_count').default(0).notNull(),
     vectorCount: integer('vector_count').default(0).notNull(),
+    tableCount: integer('table_count').default(0).notNull(),
+    embeddingModel: varchar('embedding_model', { length: 120 }),
+    embeddingDimensions: integer('embedding_dimensions'),
+    chunkingStrategy: varchar('chunking_strategy', { length: 120 }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
