@@ -23,6 +23,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
+    "@huggingface/inference": "^4.13.15",
     "@langchain/core": "^1.1.44",
     "@langchain/ollama": "^1.2.7",
     "@langchain/openai": "^1.4.5",

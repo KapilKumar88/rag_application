@@ -71,6 +71,30 @@ export const envSchema = z.object({
     .transform((value) => (value && value.length > 0 ? value : undefined)),
   OPENAI_BASE_URL: urlString.default('https://api.openai.com/v1'),
 
+  // Hugging Face config
+  HUGGINGFACE_API_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : undefined)),
+  HUGGINGFACE_ENDPOINT_URL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : undefined))
+    .pipe(urlString.optional()),
+  HUGGINGFACE_INFERENCE_PROVIDER: z
+    .string()
+    .trim()
+    .min(1)
+    .default('hf-inference'),
+  HUGGINGFACE_EMBEDDING_MODEL: z
+    .string()
+    .trim()
+    .min(1)
+    .default('sentence-transformers/all-MiniLM-L6-v2'),
+  HUGGINGFACE_EMBEDDING_DIMENSIONS: z.coerce.number().int().min(1).default(384),
+
   // redis config
   REDIS_URL: optionalUrlString,
 
