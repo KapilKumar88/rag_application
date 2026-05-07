@@ -40,7 +40,6 @@ export const documentParentSections = pgTable(
   ],
 );
 
-export type DocumentParentSection =
-  typeof documentParentSections.$inferSelect;
+export type DocumentParentSection = typeof documentParentSections.$inferSelect;
 export type NewDocumentParentSection =
   typeof documentParentSections.$inferInsert;

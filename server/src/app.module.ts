@@ -16,6 +16,8 @@ import documentsConfig from './config/documents.config';
 import queueConfig from './config/queue.config';
 import vectorConfig from './config/vector.config';
 import { DocumentsModule } from './api/v1/documents/documents.module';
+import ragConfig from './config/rag.config';
+import { RagModule } from './api/v1/rag/rag.module';
 
 @Module({
   imports: [
@@ -31,12 +33,14 @@ import { DocumentsModule } from './api/v1/documents/documents.module';
         documentsConfig,
         queueConfig,
         vectorConfig,
+        ragConfig,
       ],
     }),
     DatabaseModule,
     AuthModule,
     ChatModule,
     DocumentsModule,
+    RagModule,
   ],
   controllers: [AppController],
   providers: [
