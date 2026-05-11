@@ -68,6 +68,7 @@ describe('DocumentIngestionService', () => {
           },
         ],
         tables: [],
+        images: [],
       }),
     } as unknown as jest.Mocked<DocumentParserService>;
     const chunker = {

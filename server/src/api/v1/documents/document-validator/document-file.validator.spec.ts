@@ -14,7 +14,21 @@ const config: ConfigType<typeof documentsConfig> = {
   DOCUMENT_MAX_UPLOAD_BYTES: 5 * 1024 * 1024,
   DOCUMENT_MAX_UPLOAD_MB: 5,
   DOCUMENT_UPLOAD_DIR: '/tmp/uploads',
-  DOCUMENT_ALLOWED_EXTENSIONS: ['.pdf', '.docx', '.txt', '.csv', '.md'],
+  DOCUMENT_ALLOWED_EXTENSIONS: [
+    '.pdf',
+    '.docx',
+    '.txt',
+    '.csv',
+    '.xlsx',
+    '.xls',
+    '.xlsm',
+    '.xlsb',
+    '.ods',
+    '.md',
+    '.png',
+    '.jpg',
+    '.jpeg',
+  ],
   DOCUMENT_CHUNK_SIZE: 1000,
   DOCUMENT_CHUNK_OVERLAP: 200,
 };
@@ -77,6 +91,38 @@ describe('DocumentFileValidator', () => {
 
     expect(result).toEqual({
       extension: '.md',
+      mimeType: 'text/plain',
+    });
+  });
+
+  it('accepts configured spreadsheet extensions', () => {
+    const validator = new DocumentFileValidator(config);
+
+    const result = validator.validate(
+      createFile({
+        originalname: 'legacy-report.xls',
+        size: 100,
+      }),
+    );
+
+    expect(result).toEqual({
+      extension: '.xls',
+      mimeType: 'text/plain',
+    });
+  });
+
+  it('accepts configured image extensions', () => {
+    const validator = new DocumentFileValidator(config);
+
+    const result = validator.validate(
+      createFile({
+        originalname: 'diagram.png',
+        size: 100,
+      }),
+    );
+
+    expect(result).toEqual({
+      extension: '.png',
       mimeType: 'text/plain',
     });
   });

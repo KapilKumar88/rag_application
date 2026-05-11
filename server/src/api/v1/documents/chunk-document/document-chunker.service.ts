@@ -2,14 +2,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 
 import ragConfig from '../../../../config/rag.config';
-
-import type {
+import type { ConfigType } from '@nestjs/config';
+import type { ChunkContentType } from '../../../../types/rag.types';
+import {
   ParsedDocument,
   ParsedDocumentSection,
   ParsedTable,
-} from '../parse-document/document-parser.service';
-import type { ConfigType } from '@nestjs/config';
-import type { ChunkContentType } from '../../../../types/rag.types';
+} from 'src/types/document-parser.types';
 
 export type ChunkingParentSection = {
   title?: string;

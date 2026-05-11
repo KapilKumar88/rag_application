@@ -27,12 +27,14 @@ export class DocumentIngestionQueueService implements OnModuleDestroy {
     this.connection = new IORedis(this.config.REDIS_URL, {
       maxRetriesPerRequest: null,
     });
+
     this.queue = new Queue<DocumentIngestionJob>(
       this.config.DOCUMENT_INGESTION_QUEUE_NAME,
       {
         connection: this.connection,
       },
     );
+
     this.worker = new Worker<DocumentIngestionJob>(
       this.config.DOCUMENT_INGESTION_QUEUE_NAME,
       async (job) => this.ingestionService.process(job.data),
@@ -41,6 +43,7 @@ export class DocumentIngestionQueueService implements OnModuleDestroy {
         concurrency: 2,
       },
     );
+
     this.worker.on('failed', (job, error) => {
       this.logger.error(
         `Document ingestion job ${job?.id ?? 'unknown'} failed`,
