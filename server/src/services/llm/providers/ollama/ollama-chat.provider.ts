@@ -9,7 +9,7 @@ import { ChatOllama } from '@langchain/ollama';
 
 import { extractTextContent } from '../../../../common/helpers';
 import { isRecord } from '../../../../common/helpers/object.helpers';
-import llmConfig from '../../../../config/llm.config';
+import llmConfig, { LlmProvider } from '../../../../config/llm.config';
 import type {
   ChatLlmProvider,
   ChatLlmStreamEvent,
@@ -17,39 +17,36 @@ import type {
   StreamChatInput,
 } from '../chat-llm-provider';
 import type { ConfigType } from '@nestjs/config';
-import promptsConfig from 'src/config/prompts.config';
+import promptsConfig, {
+  createChatSystemPrompt,
+} from '../../../../config/prompts.config';
 
 @Injectable()
 export class OllamaChatProvider implements ChatLlmProvider {
+  readonly name = LlmProvider.OLLAMA;
+
   private readonly logger = new Logger(OllamaChatProvider.name);
-  private readonly model: ChatOllama;
 
   constructor(
     @Inject(llmConfig.KEY)
     private readonly config: ConfigType<typeof llmConfig>,
     @Inject(promptsConfig.KEY)
     private readonly prompts: ConfigType<typeof promptsConfig>,
-  ) {
-    this.model = new ChatOllama({
-      baseUrl: this.config.OLLAMA_BASE_URL,
-      model: this.config.OLLAMA_CHAT_MODEL,
-      temperature: this.config.LLM_TEMPERATURE ?? 0.2,
-    });
+  ) {}
+
+  isConfigured(): boolean {
+    return Boolean(
+      this.config.OLLAMA_BASE_URL && this.config.OLLAMA_CHAT_MODEL,
+    );
+  }
+
+  getModelName(): string {
+    return this.config.OLLAMA_CHAT_MODEL;
   }
 
   async *stream(input: StreamChatInput): AsyncIterable<ChatLlmStreamEvent> {
     try {
-      const systemPrompt = input.context
-        ? `${this.prompts.CHAT_SYSTEM_PROMPT}
-
-            You are answering in document-bound chat mode. 
-            Use only the retrieval context below. 
-            If the answer is not supported by the context, say that the selected documents do not contain enough information to answer. 
-            Do not use outside knowledge.
-
-            Retrieval context:
-            ${input.context}`
-        : this.prompts.CHAT_SYSTEM_PROMPT;
+      const systemPrompt = createChatSystemPrompt(this.prompts, input.context);
 
       const stream = await this.getModel(input.model).stream(
         [new SystemMessage(systemPrompt), new HumanMessage(input.message)],
@@ -143,14 +140,10 @@ export class OllamaChatProvider implements ChatLlmProvider {
   }
 
   private getModel(modelName: string | undefined): ChatOllama {
-    return this.model;
-    // if (!modelName || modelName === this.config.OLLAMA_CHAT_MODEL) {
-    // }
-
-    // return new ChatOllama({
-    //   baseUrl: this.config.OLLAMA_BASE_URL,
-    //   model: modelName,
-    //   temperature: this.config.LLM_TEMPERATURE ?? 0.2,
-    // });
+    return new ChatOllama({
+      baseUrl: this.config.OLLAMA_BASE_URL,
+      model: modelName ?? this.config.OLLAMA_CHAT_MODEL,
+      temperature: this.config.LLM_TEMPERATURE,
+    });
   }
 }

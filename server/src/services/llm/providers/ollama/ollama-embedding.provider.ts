@@ -6,7 +6,7 @@ import {
 import { OllamaEmbeddings } from '@langchain/ollama';
 
 import llmConfig from '../../../../config/llm.config';
-import { RagEmbeddingProvider } from '../../../../config/rag.config';
+import ragConfig, { RagEmbeddingProvider } from '../../../../config/rag.config';
 import type {
   EmbeddingBatchResult,
   EmbeddingProvider,
@@ -20,12 +20,15 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
 
   constructor(
     @Inject(llmConfig.KEY)
-    private readonly config: ConfigType<typeof llmConfig>,
+    private readonly llmConfiguration: ConfigType<typeof llmConfig>,
+    @Inject(ragConfig.KEY)
+    private readonly config: ConfigType<typeof ragConfig>,
   ) {}
 
   isConfigured(): boolean {
     return Boolean(
-      this.config.OLLAMA_BASE_URL && this.config.OLLAMA_EMBEDDING_MODEL,
+      this.llmConfiguration.OLLAMA_BASE_URL &&
+      this.config.OLLAMA_EMBEDDING_MODEL,
     );
   }
 
@@ -34,17 +37,18 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
   }
 
   getDimensions(): number {
-    return 0;
+    return this.config.OLLAMA_EMBEDDING_DIMENSIONS;
   }
 
   async embedDocuments(texts: string[]): Promise<EmbeddingBatchResult> {
     try {
       const vectors = await this.createEmbeddings().embedDocuments(texts);
+      this.validateVectorDimensions(vectors);
 
       return {
         vectors,
         model: this.getModelName(),
-        dimensions: vectors[0]?.length ?? this.getDimensions(),
+        dimensions: this.getDimensions(),
       };
     } catch {
       throw new ServiceUnavailableException({
@@ -59,11 +63,12 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
   async embedQuery(text: string): Promise<EmbeddingQueryResult> {
     try {
       const vector = await this.createEmbeddings().embedQuery(text);
+      this.validateVectorDimensions([vector]);
 
       return {
         vector,
         model: this.getModelName(),
-        dimensions: vector.length,
+        dimensions: this.getDimensions(),
       };
     } catch {
       throw new ServiceUnavailableException({
@@ -77,8 +82,21 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
 
   private createEmbeddings(): OllamaEmbeddings {
     return new OllamaEmbeddings({
-      baseUrl: this.config.OLLAMA_BASE_URL,
+      baseUrl: this.llmConfiguration.OLLAMA_BASE_URL,
       model: this.config.OLLAMA_EMBEDDING_MODEL,
     });
+  }
+
+  private validateVectorDimensions(vectors: number[][]): void {
+    const expectedDimensions = this.getDimensions();
+    const hasInvalidVector = vectors.some(
+      (vector) => vector.length !== expectedDimensions,
+    );
+
+    if (hasInvalidVector) {
+      throw new Error(
+        `Ollama embedding dimensions do not match OLLAMA_EMBEDDING_DIMENSIONS=${expectedDimensions}`,
+      );
+    }
   }
 }

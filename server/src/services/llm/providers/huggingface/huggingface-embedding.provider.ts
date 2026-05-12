@@ -9,6 +9,7 @@ import {
   type InferenceProviderOrPolicy,
 } from '@huggingface/inference';
 
+import llmConfig from '../../../../config/llm.config';
 import ragConfig, { RagEmbeddingProvider } from '../../../../config/rag.config';
 
 import type {
@@ -25,10 +26,17 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
   constructor(
     @Inject(ragConfig.KEY)
     private readonly config: ConfigType<typeof ragConfig>,
+    @Inject(llmConfig.KEY)
+    private readonly llmConfiguration: ConfigType<typeof llmConfig>,
   ) {}
 
   isConfigured(): boolean {
-    return Boolean(this.config.HUGGINGFACE_EMBEDDING_MODEL);
+    return Boolean(
+      this.llmConfiguration.HUGGINGFACE_API_KEY &&
+      this.config.HUGGINGFACE_EMBEDDING_MODEL &&
+      (this.llmConfiguration.HUGGINGFACE_ENDPOINT_URL ||
+        this.llmConfiguration.HUGGINGFACE_INFERENCE_PROVIDER),
+    );
   }
 
   getModelName(): string {
@@ -52,10 +60,12 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
       const output = await this.createClient().featureExtraction({
         model: this.getModelName(),
         inputs: texts,
-        provider: this.config
+        dimensions: this.getDimensions(),
+        provider: this.llmConfiguration
           .HUGGINGFACE_INFERENCE_PROVIDER as InferenceProviderOrPolicy,
       });
       const vectors = this.normalizeOutput(output, texts.length);
+      this.validateVectorDimensions(vectors);
 
       if (vectors.length !== texts.length) {
         throw new Error('Hugging Face returned an invalid embedding count');
@@ -64,7 +74,7 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
       return {
         vectors,
         model: this.getModelName(),
-        dimensions: vectors[0]?.length ?? this.getDimensions(),
+        dimensions: this.getDimensions(),
       };
     } catch {
       throw new ServiceUnavailableException({
@@ -80,10 +90,12 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
       const output = await this.createClient().featureExtraction({
         model: this.getModelName(),
         inputs: text,
-        provider: this.config
+        dimensions: this.getDimensions(),
+        provider: this.llmConfiguration
           .HUGGINGFACE_INFERENCE_PROVIDER as InferenceProviderOrPolicy,
       });
       const vector = this.normalizeSingleEmbedding(output);
+      this.validateVectorDimensions([vector]);
 
       if (vector.length === 0) {
         throw new Error('Hugging Face returned an empty embedding');
@@ -92,7 +104,7 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
       return {
         vector,
         model: this.getModelName(),
-        dimensions: vector.length,
+        dimensions: this.getDimensions(),
       };
     } catch {
       throw new ServiceUnavailableException({
@@ -104,13 +116,13 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
   }
 
   private createClient(): InferenceClient {
-    if (this.config.HUGGINGFACE_ENDPOINT_URL) {
-      return new InferenceClient(this.config.HUGGINGFACE_API_KEY, {
-        endpointUrl: this.config.HUGGINGFACE_ENDPOINT_URL,
+    if (this.llmConfiguration.HUGGINGFACE_ENDPOINT_URL) {
+      return new InferenceClient(this.llmConfiguration.HUGGINGFACE_API_KEY, {
+        endpointUrl: this.llmConfiguration.HUGGINGFACE_ENDPOINT_URL,
       });
     }
 
-    return new InferenceClient(this.config.HUGGINGFACE_API_KEY);
+    return new InferenceClient(this.llmConfiguration.HUGGINGFACE_API_KEY);
   }
 
   private normalizeOutput(
@@ -195,5 +207,18 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
 
       return total / validVectors.length;
     });
+  }
+
+  private validateVectorDimensions(vectors: number[][]): void {
+    const expectedDimensions = this.getDimensions();
+    const hasInvalidVector = vectors.some(
+      (vector) => vector.length !== expectedDimensions,
+    );
+
+    if (hasInvalidVector) {
+      throw new Error(
+        `Hugging Face embedding dimensions do not match HUGGINGFACE_EMBEDDING_DIMENSIONS=${expectedDimensions}`,
+      );
+    }
   }
 }

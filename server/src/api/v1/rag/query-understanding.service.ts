@@ -95,7 +95,9 @@ export class QueryUnderstandingService {
 
   private detectDocumentRefs(query: string): string[] {
     return Array.from(
-      query.matchAll(/\b[\w.-]+\.(pdf|docx|txt|csv|xlsx|md)\b/gi),
+      query.matchAll(
+        /\b[\w.-]+\.(pdf|docx|txt|csv|xlsx|xls|xlsm|xlsb|ods|md)\b/gi,
+      ),
     ).map((match) => match[0]);
   }
 

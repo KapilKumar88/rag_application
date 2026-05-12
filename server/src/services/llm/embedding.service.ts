@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
 import ragConfig, { RagEmbeddingProvider } from '../../config/rag.config';
 import {
@@ -12,8 +12,6 @@ import type { ConfigType } from '@nestjs/config';
 
 @Injectable()
 export class EmbeddingService {
-  private readonly logger = new Logger(EmbeddingService.name);
-
   constructor(
     @Inject(EMBEDDING_PROVIDERS)
     private readonly providers: EmbeddingProvider[],
@@ -32,11 +30,15 @@ export class EmbeddingService {
       };
     }
 
-    return this.runWithFallback((provider) => provider.embedDocuments(texts));
+    const provider = this.getConfiguredProvider();
+
+    return provider.embedDocuments(texts);
   }
 
   async embedQuery(text: string): Promise<EmbeddingQueryResult> {
-    return this.runWithFallback((provider) => provider.embedQuery(text));
+    const provider = this.getConfiguredProvider();
+
+    return provider.embedQuery(text);
   }
 
   getConfiguredModelName(): string {
@@ -47,61 +49,20 @@ export class EmbeddingService {
     return provider.getDimensions();
   }
 
-  private async runWithFallback<T>(
-    operation: (provider: EmbeddingProvider) => Promise<T>,
-  ): Promise<T> {
+  private getConfiguredProvider(): EmbeddingProvider {
     const selectedProvider = this.getSelectedProvider();
-    const fallbackProvider = this.getFallbackProvider(selectedProvider);
 
     if (!selectedProvider.isConfigured()) {
-      if (!fallbackProvider) {
-        throw new Error(
-          `Embedding provider "${selectedProvider.name}" is not configured`,
-        );
-      }
-
-      this.logger.warn(
-        `${selectedProvider.name} embedding provider is not configured, using ${fallbackProvider.name} fallback`,
+      throw new Error(
+        `Embedding provider "${selectedProvider.name}" is not configured`,
       );
-
-      return operation(fallbackProvider);
     }
 
-    try {
-      return await operation(selectedProvider);
-    } catch (error) {
-      if (!fallbackProvider) {
-        throw error;
-      }
-
-      this.logger.warn(
-        `${selectedProvider.name} embedding failed, using ${fallbackProvider.name} fallback: ${this.getErrorMessage(error)}`,
-      );
-
-      return operation(fallbackProvider);
-    }
+    return selectedProvider;
   }
 
   private getSelectedProvider(): EmbeddingProvider {
     return this.getProviderOrThrow(this.config.RAG_EMBEDDING_PROVIDER);
-  }
-
-  private getFallbackProvider(
-    selectedProvider: EmbeddingProvider,
-  ): EmbeddingProvider | null {
-    if (selectedProvider.name === RagEmbeddingProvider.OLLAMA) {
-      return null;
-    }
-
-    const fallbackProvider = this.providers.find(
-      (provider) => provider.name === RagEmbeddingProvider.OLLAMA,
-    );
-
-    if (!fallbackProvider?.isConfigured()) {
-      return null;
-    }
-
-    return fallbackProvider;
   }
 
   private getProviderOrThrow(
@@ -116,11 +77,4 @@ export class EmbeddingService {
     return provider;
   }
 
-  private getErrorMessage(error: unknown): string {
-    if (error instanceof Error) {
-      return error.message;
-    }
-
-    return 'Unknown error';
-  }
 }

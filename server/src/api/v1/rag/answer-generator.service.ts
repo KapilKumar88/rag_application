@@ -4,10 +4,8 @@ import {
   CHAT_LLM_PROVIDER,
   type ChatLlmProvider,
 } from '../../../services/llm/providers/chat-llm-provider';
-import llmConfig from '../../../config/llm.config';
 
 import type { RerankedChunk, TokenUsage } from '../../../types/rag.types';
-import type { ConfigType } from '@nestjs/config';
 
 export type GeneratedAnswer = {
   answer: string;
@@ -20,8 +18,6 @@ export class AnswerGeneratorService {
   constructor(
     @Inject(CHAT_LLM_PROVIDER)
     private readonly llmProvider: ChatLlmProvider,
-    @Inject(llmConfig.KEY)
-    private readonly config: ConfigType<typeof llmConfig>,
   ) {}
 
   async generate(params: {
@@ -33,7 +29,7 @@ export class AnswerGeneratorService {
       return {
         answer:
           'The selected documents do not contain enough information to answer that question.',
-        modelUsed: params.model ?? this.config.OLLAMA_CHAT_MODEL,
+        modelUsed: params.model ?? this.llmProvider.getModelName(),
       };
     }
 
@@ -66,7 +62,7 @@ export class AnswerGeneratorService {
         finalAnswer ||
         'The selected documents do not contain enough information to answer that question.',
       tokenUsage,
-      modelUsed: params.model ?? this.config.OLLAMA_CHAT_MODEL,
+      modelUsed: params.model ?? this.llmProvider.getModelName(),
     };
   }
 

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { OpenAIEmbeddings } from '@langchain/openai';
 
+import llmConfig from '../../../../config/llm.config';
 import ragConfig, { RagEmbeddingProvider } from '../../../../config/rag.config';
 
 import type {
@@ -21,18 +22,24 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
   constructor(
     @Inject(ragConfig.KEY)
     private readonly config: ConfigType<typeof ragConfig>,
+    @Inject(llmConfig.KEY)
+    private readonly llmConfiguration: ConfigType<typeof llmConfig>,
   ) {}
 
   isConfigured(): boolean {
-    return Boolean(this.config.OPENAI_API_KEY);
+    return Boolean(
+      this.llmConfiguration.OPENAI_API_KEY &&
+      this.llmConfiguration.OPENAI_BASE_URL &&
+      this.config.OPENAI_EMBEDDING_MODEL,
+    );
   }
 
   getModelName(): string {
-    return this.config.RAG_EMBEDDING_MODEL;
+    return this.config.OPENAI_EMBEDDING_MODEL;
   }
 
   getDimensions(): number {
-    return this.config.RAG_EMBEDDING_DIMENSIONS;
+    return this.config.OPENAI_EMBEDDING_DIMENSIONS;
   }
 
   async embedDocuments(texts: string[]): Promise<EmbeddingBatchResult> {
@@ -46,11 +53,12 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
 
     try {
       const vectors = await this.createEmbeddings().embedDocuments(texts);
+      this.validateVectorDimensions(vectors);
 
       return {
         vectors,
         model: this.getModelName(),
-        dimensions: vectors[0]?.length ?? this.getDimensions(),
+        dimensions: this.getDimensions(),
       };
     } catch {
       throw new ServiceUnavailableException({
@@ -64,11 +72,12 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
   async embedQuery(text: string): Promise<EmbeddingQueryResult> {
     try {
       const vector = await this.createEmbeddings().embedQuery(text);
+      this.validateVectorDimensions([vector]);
 
       return {
         vector,
         model: this.getModelName(),
-        dimensions: vector.length,
+        dimensions: this.getDimensions(),
       };
     } catch {
       throw new ServiceUnavailableException({
@@ -81,12 +90,25 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
 
   private createEmbeddings(): OpenAIEmbeddings {
     return new OpenAIEmbeddings({
-      apiKey: this.config.OPENAI_API_KEY,
+      apiKey: this.llmConfiguration.OPENAI_API_KEY,
       model: this.getModelName(),
       dimensions: this.getDimensions(),
       configuration: {
-        baseURL: this.config.OPENAI_BASE_URL,
+        baseURL: this.llmConfiguration.OPENAI_BASE_URL,
       },
     });
+  }
+
+  private validateVectorDimensions(vectors: number[][]): void {
+    const expectedDimensions = this.getDimensions();
+    const hasInvalidVector = vectors.some(
+      (vector) => vector.length !== expectedDimensions,
+    );
+
+    if (hasInvalidVector) {
+      throw new Error(
+        `OpenAI embedding dimensions do not match OPENAI_EMBEDDING_DIMENSIONS=${expectedDimensions}`,
+      );
+    }
   }
 }
