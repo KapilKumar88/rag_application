@@ -37,8 +37,6 @@ const optionalTrimmedString = z
   .optional()
   .transform((value) => (value && value.length > 0 ? value : undefined));
 
-const optionalPositiveInteger = z.coerce.number().int().min(1).optional();
-
 const extensionList = z
   .string()
   .transform((value) =>
@@ -56,18 +54,15 @@ type ProviderValidationEnv = {
   OLLAMA_BASE_URL: string;
   OLLAMA_CHAT_MODEL?: string;
   OLLAMA_EMBEDDING_MODEL?: string;
-  OLLAMA_EMBEDDING_DIMENSIONS?: number;
   OPENAI_API_KEY?: string;
   OPENAI_BASE_URL: string;
   OPENAI_CHAT_MODEL?: string;
   OPENAI_EMBEDDING_MODEL?: string;
-  OPENAI_EMBEDDING_DIMENSIONS?: number;
   HUGGINGFACE_API_KEY?: string;
   HUGGINGFACE_ENDPOINT_URL?: string;
   HUGGINGFACE_INFERENCE_PROVIDER: string;
   HUGGINGFACE_CHAT_MODEL?: string;
   HUGGINGFACE_EMBEDDING_MODEL?: string;
-  HUGGINGFACE_EMBEDDING_DIMENSIONS?: number;
 };
 
 function requireLlmProviderConfig(
@@ -107,11 +102,6 @@ function requireRagEmbeddingProviderConfig(
       ['OLLAMA_EMBEDDING_MODEL'],
       context,
     );
-    requireField(
-      env.OLLAMA_EMBEDDING_DIMENSIONS,
-      ['OLLAMA_EMBEDDING_DIMENSIONS'],
-      context,
-    );
     return;
   }
 
@@ -121,11 +111,6 @@ function requireRagEmbeddingProviderConfig(
     requireField(
       env.OPENAI_EMBEDDING_MODEL,
       ['OPENAI_EMBEDDING_MODEL'],
-      context,
-    );
-    requireField(
-      env.OPENAI_EMBEDDING_DIMENSIONS,
-      ['OPENAI_EMBEDDING_DIMENSIONS'],
       context,
     );
     return;
@@ -141,11 +126,6 @@ function requireRagEmbeddingProviderConfig(
     requireField(
       env.HUGGINGFACE_EMBEDDING_MODEL,
       ['HUGGINGFACE_EMBEDDING_MODEL'],
-      context,
-    );
-    requireField(
-      env.HUGGINGFACE_EMBEDDING_DIMENSIONS,
-      ['HUGGINGFACE_EMBEDDING_DIMENSIONS'],
       context,
     );
     return;
@@ -213,7 +193,6 @@ export const envSchema = z
     OLLAMA_BASE_URL: urlString.default('http://127.0.0.1:11434'),
     OLLAMA_CHAT_MODEL: optionalTrimmedString,
     OLLAMA_EMBEDDING_MODEL: optionalTrimmedString,
-    OLLAMA_EMBEDDING_DIMENSIONS: optionalPositiveInteger,
     OLLAMA_REQUEST_TIMEOUT_MS: z.coerce
       .number()
       .int()
@@ -230,7 +209,6 @@ export const envSchema = z
     OPENAI_BASE_URL: urlString.default('https://api.openai.com/v1'),
     OPENAI_CHAT_MODEL: optionalTrimmedString,
     OPENAI_EMBEDDING_MODEL: optionalTrimmedString,
-    OPENAI_EMBEDDING_DIMENSIONS: optionalPositiveInteger,
     OPENAI_REQUEST_TIMEOUT_MS: z.coerce
       .number()
       .int()
@@ -257,7 +235,6 @@ export const envSchema = z
       .default('hf-inference'),
     HUGGINGFACE_CHAT_MODEL: optionalTrimmedString,
     HUGGINGFACE_EMBEDDING_MODEL: optionalTrimmedString,
-    HUGGINGFACE_EMBEDDING_DIMENSIONS: optionalPositiveInteger,
     HUGGINGFACE_REQUEST_TIMEOUT_MS: z.coerce
       .number()
       .int()
@@ -276,6 +253,7 @@ export const envSchema = z
       .optional()
       .transform((value) => value ?? undefined),
     QDRANT_COLLECTION: z.string().trim().min(1).default('rag_document_chunks'),
+    QDRANT_VECTOR_SIZE: z.coerce.number().int().min(384),
 
     // document processing config
     DOCUMENT_MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(100).default(5),

@@ -3,14 +3,16 @@ import {
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import {
-  InferenceClient,
-  type FeatureExtractionOutput,
-  type InferenceProviderOrPolicy,
+import { InferenceClient } from '@huggingface/inference';
+import { InferenceClientInputError } from '@huggingface/inference';
+import type {
+  FeatureExtractionOutput,
+  InferenceProviderOrPolicy,
 } from '@huggingface/inference';
 
 import llmConfig from '../../../../config/llm.config';
 import ragConfig, { RagEmbeddingProvider } from '../../../../config/rag.config';
+import vectorConfig from '../../../../config/vector.config';
 
 import type {
   EmbeddingBatchResult,
@@ -28,6 +30,8 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
     private readonly config: ConfigType<typeof ragConfig>,
     @Inject(llmConfig.KEY)
     private readonly llmConfiguration: ConfigType<typeof llmConfig>,
+    @Inject(vectorConfig.KEY)
+    private readonly vectorConfiguration: ConfigType<typeof vectorConfig>,
   ) {}
 
   isConfigured(): boolean {
@@ -44,7 +48,7 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
   }
 
   getDimensions(): number {
-    return this.config.HUGGINGFACE_EMBEDDING_DIMENSIONS;
+    return this.vectorConfiguration.QDRANT_VECTOR_SIZE;
   }
 
   async embedDocuments(texts: string[]): Promise<EmbeddingBatchResult> {
@@ -57,14 +61,7 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
     }
 
     try {
-      const output = await this.createClient().featureExtraction({
-        model: this.getModelName(),
-        inputs: texts,
-        dimensions: this.getDimensions(),
-        provider: this.llmConfiguration
-          .HUGGINGFACE_INFERENCE_PROVIDER as InferenceProviderOrPolicy,
-      });
-      const vectors = this.normalizeOutput(output, texts.length);
+      const vectors = await this.embedTexts(texts);
       this.validateVectorDimensions(vectors);
 
       if (vectors.length !== texts.length) {
@@ -76,10 +73,10 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
         model: this.getModelName(),
         dimensions: this.getDimensions(),
       };
-    } catch {
+    } catch (error) {
       throw new ServiceUnavailableException({
         success: false,
-        message: 'Hugging Face embedding provider is unavailable',
+        message: this.createUnavailableMessage(error),
         data: null,
       });
     }
@@ -87,14 +84,7 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
 
   async embedQuery(text: string): Promise<EmbeddingQueryResult> {
     try {
-      const output = await this.createClient().featureExtraction({
-        model: this.getModelName(),
-        inputs: text,
-        dimensions: this.getDimensions(),
-        provider: this.llmConfiguration
-          .HUGGINGFACE_INFERENCE_PROVIDER as InferenceProviderOrPolicy,
-      });
-      const vector = this.normalizeSingleEmbedding(output);
+      const [vector] = await this.embedTexts([text]);
       this.validateVectorDimensions([vector]);
 
       if (vector.length === 0) {
@@ -106,107 +96,121 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
         model: this.getModelName(),
         dimensions: this.getDimensions(),
       };
-    } catch {
+    } catch (error) {
       throw new ServiceUnavailableException({
         success: false,
-        message: 'Hugging Face embedding provider is unavailable',
+        message: this.createUnavailableMessage(error),
         data: null,
       });
     }
   }
 
-  private createClient(): InferenceClient {
-    if (this.llmConfiguration.HUGGINGFACE_ENDPOINT_URL) {
-      return new InferenceClient(this.llmConfiguration.HUGGINGFACE_API_KEY, {
-        endpointUrl: this.llmConfiguration.HUGGINGFACE_ENDPOINT_URL,
-      });
-    }
+  private async embedTexts(texts: string[]): Promise<number[][]> {
+    const output = await this.createClient().featureExtraction({
+      model: this.getModelName(),
+      inputs: texts.map((text) => text.replaceAll('\n', ' ')),
+      dimensions: this.getDimensions(),
+      // provider: this.llmConfiguration
+      //   .HUGGINGFACE_INFERENCE_PROVIDER as InferenceProviderOrPolicy,
+    });
 
-    return new InferenceClient(this.llmConfiguration.HUGGINGFACE_API_KEY);
+    return this.normalizeFeatureExtractionOutput(output, texts.length);
   }
 
-  private normalizeOutput(
+  private createClient(): InferenceClient {
+    const client = new InferenceClient(
+      this.llmConfiguration.HUGGINGFACE_API_KEY,
+    );
+
+    if (this.llmConfiguration.HUGGINGFACE_ENDPOINT_URL) {
+      return client.endpoint(this.llmConfiguration.HUGGINGFACE_ENDPOINT_URL);
+    }
+
+    return client;
+  }
+
+  private normalizeFeatureExtractionOutput(
     output: FeatureExtractionOutput,
     expectedCount: number,
   ): number[][] {
-    const outputValue: unknown = output;
+    if (this.isNumberVector(output)) {
+      if (expectedCount === 1) {
+        return [output];
+      }
 
-    if (expectedCount === 1) {
-      return [this.normalizeSingleEmbedding(outputValue)];
+      throw new Error('Hugging Face returned one vector for multiple inputs');
     }
 
-    if (!Array.isArray(outputValue)) {
-      return [];
+    if (this.isNumberMatrix(output)) {
+      if (output.length === expectedCount) {
+        return output;
+      }
+
+      if (expectedCount === 1) {
+        return [this.meanPoolTokenVectors(output)];
+      }
     }
 
     if (
-      this.isNumberMatrix(outputValue) &&
-      outputValue.length === expectedCount
+      Array.isArray(output) &&
+      output.length === expectedCount &&
+      output.every((item) => this.isNumberMatrix(item))
     ) {
-      return outputValue;
+      return output.map((item) => this.meanPoolTokenVectors(item));
     }
 
-    return outputValue
-      .map((item) => this.normalizeSingleEmbedding(item))
-      .filter((vector) => vector.length > 0);
+    throw new Error('Hugging Face returned an unsupported embedding shape');
   }
 
-  private normalizeSingleEmbedding(value: unknown): number[] {
-    if (this.isNumberVector(value)) {
-      return value;
-    }
-
-    if (this.isNumberMatrix(value)) {
-      return this.meanPool(value);
-    }
-
-    if (!Array.isArray(value)) {
+  private meanPoolTokenVectors(tokenVectors: number[][]): number[] {
+    if (tokenVectors.length === 0) {
       return [];
     }
 
-    const nestedVectors = value
-      .map((item) => this.normalizeSingleEmbedding(item))
-      .filter((vector) => vector.length > 0);
+    const firstTokenVector = tokenVectors[0];
+    const pooledVector = firstTokenVector.map(() => 0);
 
-    return this.meanPool(nestedVectors);
+    tokenVectors.forEach((tokenVector) => {
+      if (tokenVector.length !== pooledVector.length) {
+        throw new Error('Hugging Face returned inconsistent token dimensions');
+      }
+
+      tokenVector.forEach((value, index) => {
+        pooledVector[index] += value;
+      });
+    });
+
+    return pooledVector.map((value) => value / tokenVectors.length);
   }
 
   private isNumberVector(value: unknown): value is number[] {
     return (
       Array.isArray(value) &&
-      value.every((item) => typeof item === 'number' && Number.isFinite(item))
+      value.length > 0 &&
+      value.every((item) => typeof item === 'number')
     );
   }
 
   private isNumberMatrix(value: unknown): value is number[][] {
     return (
-      Array.isArray(value) && value.every((item) => this.isNumberVector(item))
+      Array.isArray(value) &&
+      value.length > 0 &&
+      value.every((item) => this.isNumberVector(item))
     );
   }
 
-  private meanPool(vectors: number[][]): number[] {
-    const dimension = vectors[0]?.length ?? 0;
-
-    if (dimension === 0) {
-      return [];
+  private createUnavailableMessage(error: unknown): string {
+    if (
+      error instanceof InferenceClientInputError &&
+      error.message.includes('inference provider information')
+    ) {
+      return [
+        `Hugging Face does not expose inference-provider metadata for ${this.getModelName()}.`,
+        'Use a model that is deployed by a Hugging Face Inference Provider, or configure HUGGINGFACE_ENDPOINT_URL for a dedicated endpoint/self-hosted service.',
+      ].join(' ');
     }
 
-    const validVectors = vectors.filter(
-      (vector) => vector.length === dimension,
-    );
-
-    if (validVectors.length === 0) {
-      return [];
-    }
-
-    return Array.from({ length: dimension }, (_, index) => {
-      const total = validVectors.reduce(
-        (sum, vector) => sum + vector[index],
-        0,
-      );
-
-      return total / validVectors.length;
-    });
+    return 'Hugging Face embedding provider is unavailable';
   }
 
   private validateVectorDimensions(vectors: number[][]): void {
@@ -217,7 +221,7 @@ export class HuggingFaceEmbeddingProvider implements EmbeddingProvider {
 
     if (hasInvalidVector) {
       throw new Error(
-        `Hugging Face embedding dimensions do not match HUGGINGFACE_EMBEDDING_DIMENSIONS=${expectedDimensions}`,
+        `Hugging Face embedding dimensions do not match QDRANT_VECTOR_SIZE=${expectedDimensions}`,
       );
     }
   }

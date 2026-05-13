@@ -7,6 +7,7 @@ import { OpenAIEmbeddings } from '@langchain/openai';
 
 import llmConfig from '../../../../config/llm.config';
 import ragConfig, { RagEmbeddingProvider } from '../../../../config/rag.config';
+import vectorConfig from '../../../../config/vector.config';
 
 import type {
   EmbeddingBatchResult,
@@ -24,6 +25,8 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
     private readonly config: ConfigType<typeof ragConfig>,
     @Inject(llmConfig.KEY)
     private readonly llmConfiguration: ConfigType<typeof llmConfig>,
+    @Inject(vectorConfig.KEY)
+    private readonly vectorConfiguration: ConfigType<typeof vectorConfig>,
   ) {}
 
   isConfigured(): boolean {
@@ -39,7 +42,7 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
   }
 
   getDimensions(): number {
-    return this.config.OPENAI_EMBEDDING_DIMENSIONS;
+    return this.vectorConfiguration.QDRANT_VECTOR_SIZE;
   }
 
   async embedDocuments(texts: string[]): Promise<EmbeddingBatchResult> {
@@ -107,7 +110,7 @@ export class OpenAiEmbeddingProvider implements EmbeddingProvider {
 
     if (hasInvalidVector) {
       throw new Error(
-        `OpenAI embedding dimensions do not match OPENAI_EMBEDDING_DIMENSIONS=${expectedDimensions}`,
+        `OpenAI embedding dimensions do not match QDRANT_VECTOR_SIZE=${expectedDimensions}`,
       );
     }
   }

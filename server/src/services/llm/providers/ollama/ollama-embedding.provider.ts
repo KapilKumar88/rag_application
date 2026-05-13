@@ -7,6 +7,7 @@ import { OllamaEmbeddings } from '@langchain/ollama';
 
 import llmConfig from '../../../../config/llm.config';
 import ragConfig, { RagEmbeddingProvider } from '../../../../config/rag.config';
+import vectorConfig from '../../../../config/vector.config';
 import type {
   EmbeddingBatchResult,
   EmbeddingProvider,
@@ -23,6 +24,8 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     private readonly llmConfiguration: ConfigType<typeof llmConfig>,
     @Inject(ragConfig.KEY)
     private readonly config: ConfigType<typeof ragConfig>,
+    @Inject(vectorConfig.KEY)
+    private readonly vectorConfiguration: ConfigType<typeof vectorConfig>,
   ) {}
 
   isConfigured(): boolean {
@@ -37,7 +40,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
   }
 
   getDimensions(): number {
-    return this.config.OLLAMA_EMBEDDING_DIMENSIONS;
+    return this.vectorConfiguration.QDRANT_VECTOR_SIZE;
   }
 
   async embedDocuments(texts: string[]): Promise<EmbeddingBatchResult> {
@@ -84,6 +87,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     return new OllamaEmbeddings({
       baseUrl: this.llmConfiguration.OLLAMA_BASE_URL,
       model: this.config.OLLAMA_EMBEDDING_MODEL,
+      dimensions: this.getDimensions(),
     });
   }
 
@@ -95,7 +99,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
 
     if (hasInvalidVector) {
       throw new Error(
-        `Ollama embedding dimensions do not match OLLAMA_EMBEDDING_DIMENSIONS=${expectedDimensions}`,
+        `Ollama embedding dimensions do not match QDRANT_VECTOR_SIZE=${expectedDimensions}`,
       );
     }
   }

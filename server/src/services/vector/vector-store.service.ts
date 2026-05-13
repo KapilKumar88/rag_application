@@ -54,8 +54,9 @@ export class VectorStoreService {
     }
 
     this.logger.debug(`Upserting ${points.length} document vectors`);
+    this.validateVectorSize(points.map((point) => point.vector));
 
-    await this.ensureCollection(points[0].vector.length);
+    await this.ensureCollection();
 
     await this.client.upsert(this.config.QDRANT_COLLECTION, {
       wait: true,
@@ -122,6 +123,7 @@ export class VectorStoreService {
     }
 
     try {
+      this.validateVectorSize([params.vector]);
       const result = await this.client.collectionExists(
         this.config.QDRANT_COLLECTION,
       );
@@ -158,7 +160,7 @@ export class VectorStoreService {
     }
   }
 
-  private async ensureCollection(vectorSize: number): Promise<void> {
+  private async ensureCollection(): Promise<void> {
     const result = await this.client.collectionExists(
       this.config.QDRANT_COLLECTION,
     );
@@ -169,10 +171,24 @@ export class VectorStoreService {
 
     await this.client.createCollection(this.config.QDRANT_COLLECTION, {
       vectors: {
-        size: vectorSize,
+        size: this.config.QDRANT_VECTOR_SIZE,
         distance: 'Cosine',
       },
     });
+  }
+
+  private validateVectorSize(vectors: number[][]): void {
+    const invalidVector = vectors.find(
+      (vector) => vector.length !== this.config.QDRANT_VECTOR_SIZE,
+    );
+
+    if (!invalidVector) {
+      return;
+    }
+
+    throw new Error(
+      `Vector size ${invalidVector.length} does not match QDRANT_VECTOR_SIZE=${this.config.QDRANT_VECTOR_SIZE}`,
+    );
   }
 
   private createDocumentFilter(params: {
