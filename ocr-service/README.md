@@ -12,6 +12,13 @@ pip install -r requirements.txt
 uvicorn app:app --host 127.0.0.1 --port 8010
 ```
 
+After setup, the service can also be started from the backend package:
+
+```bash
+cd server
+npm run ocr:start
+```
+
 The first request may download PaddleOCR model files.
 
 If Paddle fails with `ModuleNotFoundError: No module named 'setuptools'`, run:
