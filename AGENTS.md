@@ -67,3 +67,29 @@ Follow the architecture guidelines strictly:
 ## Tech Stack
 
 Refer to `project-context/TECH-STACK.md` for the full list of libraries and versions used in this project.
+
+---
+
+## RAG-Specific Production Rules
+
+- Do not ship vector-only retrieval as the final RAG path. Hybrid retrieval must combine dense vector search and sparse/keyword search.
+- Every retrieval, keyword search, vector delete/upsert/search, RAG log, and feedback write must include authenticated `userId` isolation.
+- `documentIds` are optional filters, but when provided they must be enforced in dense and sparse retrieval.
+- Answers must be generated only from retrieved context. If context is insufficient, say so clearly instead of filling gaps.
+- Every factual answer should include citations when source metadata exists.
+- Keep model names, embedding dimensions, topK values, score weights, reranker provider names, and thresholds in typed config.
+- Do not hardcode OpenAI, Ollama, Qdrant, or PostgreSQL retrieval details deep inside business logic; use provider/service abstractions.
+- Log every RAG request with query intent, generated queries, retrieved chunks, reranked chunks, final chunks, answer, citations, confidence, token usage, latency, and feedback fields.
+- Add or update tests for metadata filtering, intent routing, hybrid retrieval, reranking fallback, citations, insufficient context, and feedback whenever those behaviors change.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+When the user types `/graphify`, invoke the `skill` tool with `skill: "graphify"` before doing anything else.
+
+Rules:
+- ALWAYS read graphify-out/GRAPH_REPORT.md before reading any source files, running grep/glob searches, or answering codebase questions. The graph is your primary map of the codebase.
+- IF graphify-out/wiki/index.md EXISTS, navigate it instead of reading raw files
+- For cross-module "how does X relate to Y" questions, prefer `graphify query "<question>"`, `graphify path "<A>" "<B>"`, or `graphify explain "<concept>"` over grep — these traverse the graph's EXTRACTED + INFERRED edges instead of scanning files
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).

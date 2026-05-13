@@ -1,0 +1,542 @@
+{
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/server/drizzle.config.ts": {
+    "mtime": 1777892102.42635,
+    "hash": "d981d881aff7a7c2f4cb3e05a669dfc9"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/server/eslint.config.mjs": {
+    "mtime": 1777886842.070947,
+    "hash": "d7647004fcd6fc51a724065fc878a559"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/server/test/app.e2e-spec.ts": {
+    "mtime": 1777886842.0727742,
+    "hash": "c2f4c06eeefc65ea9c39ca69f66962bf"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/eslint.config.js": {
+    "mtime": 1777888410.6910408,
+    "hash": "add3680c1a1da90e68d105f0ae90f285"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/vite.config.ts": {
+    "mtime": 1777898052.0740888,
+    "hash": "c9f4827bf69cc73328be1fe93d96fce3"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/App.tsx": {
+    "mtime": 1778048990.6244328,
+    "hash": "0349c034f419569d1aad8c8eb1849daf"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/main.tsx": {
+    "mtime": 1777898970.2617736,
+    "hash": "3f9a0409ce7c0aea4e014386e5714e9e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/types/api.types.ts": {
+    "mtime": 1777898969.5697522,
+    "hash": "85d610054041f330177e0adf68f8fa75"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/types/chat.types.ts": {
+    "mtime": 1778070604.2374191,
+    "hash": "16fe00876619865196422f629aab2af1"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/types/auth.types.ts": {
+    "mtime": 1777898969.628754,
+    "hash": "3cd228b3ff1f19a2916577be46a1ccd1"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/types/document.types.ts": {
+    "mtime": 1778070604.1524107,
+    "hash": "83ee29a68fa23dc719724a5a86973b0f"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/services/auth.service.ts": {
+    "mtime": 1777963576.6511824,
+    "hash": "0fcf712dd453c921f9e42f6279f441e0"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/services/auth-session.service.ts": {
+    "mtime": 1777962501.849986,
+    "hash": "6b512fec095b8ae5f693cedd4ae59182"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/services/rag.service.ts": {
+    "mtime": 1778070604.356431,
+    "hash": "0b43d2dd71459a41cc8df68f4bf4a9ec"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/services/chat.service.ts": {
+    "mtime": 1778070619.9829342,
+    "hash": "851694b1776eba5f98aa3857540a515f"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/services/document.service.ts": {
+    "mtime": 1778070604.4694424,
+    "hash": "daa9e2763f4ca2a73f4aa5a01213f2f1"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/layout/auth-layout.tsx": {
+    "mtime": 1777898370.3788824,
+    "hash": "d3c856a8aaafcf91601d33e043e20b19"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/lib/api-client.ts": {
+    "mtime": 1778040717.4725423,
+    "hash": "7049943f658fee4013672948147bba0d"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/lib/query-client.ts": {
+    "mtime": 1777898969.7607582,
+    "hash": "04ab9a29c5c07e51d23650f4d5af1e88"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/lib/utils.ts": {
+    "mtime": 1777888410.370174,
+    "hash": "d9837f38cc05303254571985e3164050"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/lib/sse-client.ts": {
+    "mtime": 1778070614.631433,
+    "hash": "14676ca2798e553dadbfa31b5e66214e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/lib/mock/data.ts": {
+    "mtime": 1777897926.1226115,
+    "hash": "fd81a986e8eacdb8831bca91957940a9"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/helpers/index.ts": {
+    "mtime": 1778042242.0493639,
+    "hash": "b67834a80cffbb882e28b2e5f5e2e959"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/routes/app.tsx": {
+    "mtime": 1777897826.2621188,
+    "hash": "4b70026b2eec613aab233f0449e497c0"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/routes/app.usage.tsx": {
+    "mtime": 1777897889.9698694,
+    "hash": "48b137d350a48b344d6bfdc1b5bdd610"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/routes/app.settings.tsx": {
+    "mtime": 1777897889.9980607,
+    "hash": "20ac46f4d64cd57e662d779be2cdb6e7"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/guard/guest-guard.tsx": {
+    "mtime": 1777963202.458147,
+    "hash": "cf287d08a009f8ee4f65b9b0ce6defd2"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/guard/auth-guard.tsx": {
+    "mtime": 1777963186.1601906,
+    "hash": "c03d3d8ce8e25d38049d40798d661f67"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/theme-provider.tsx": {
+    "mtime": 1777888410.336017,
+    "hash": "dbf925776bf1ea7e3754b7a13d2d7608"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/brand/logo.tsx": {
+    "mtime": 1777897835.4054568,
+    "hash": "10b951467fad4464d4de39866e1c0f74"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/documents/documents-filters.tsx": {
+    "mtime": 1778042440.8571012,
+    "hash": "0454ae34e372522559200e47fcce5a37"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/documents/document-status-badge.tsx": {
+    "mtime": 1778042471.3807676,
+    "hash": "d1c5ab35487c6b5ad42a63ab0ffd21b2"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/documents/document-file-icon.tsx": {
+    "mtime": 1778043303.208518,
+    "hash": "a5cf0b68ce59d7342abf9be030feb7de"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/documents/documents-table.tsx": {
+    "mtime": 1778070668.4128854,
+    "hash": "8af50b87568839eec9cefc3d21dd12fe"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/documents/document-content.tsx": {
+    "mtime": 1778049019.164163,
+    "hash": "9fe3ba86cde35874c2e87baa68cf467d"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/documents/documents-header.tsx": {
+    "mtime": 1778042378.6834314,
+    "hash": "627a16b7cedf99854c97459cc4e3dc78"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/documents/documents-state.tsx": {
+    "mtime": 1778042295.9166124,
+    "hash": "a397620dd2d993589380c7185fa9aadb"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/documents/documents-empty-state.tsx": {
+    "mtime": 1778042450.876682,
+    "hash": "a57af1e9d4c48cf78505d7f1614fc624"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/app/upload-dialog.tsx": {
+    "mtime": 1778045809.3364577,
+    "hash": "3f63f936e3d3d5117452302fe2f4548d"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/app/app-sidebar.tsx": {
+    "mtime": 1777964072.285163,
+    "hash": "ea19312892e3d21cbca7c9f7e530147e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/app/theme-toggle.tsx": {
+    "mtime": 1777888410.3267064,
+    "hash": "900dbecac382d228e6134dc72329e049"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/app/app-header.tsx": {
+    "mtime": 1777897890.0074537,
+    "hash": "4e26c4b021bbe7bf0261cbb16aae1026"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/avatar.tsx": {
+    "mtime": 1777888410.3409183,
+    "hash": "72989cd32f72c4122802540ef32525a5"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/alert-dialog.tsx": {
+    "mtime": 1777888410.3385541,
+    "hash": "6c6d8c338274d9ea9213cb3f846aa441"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/slider.tsx": {
+    "mtime": 1777888410.3617518,
+    "hash": "4752f1bfa26426988d325599e01c335b"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/command.tsx": {
+    "mtime": 1777888410.3495455,
+    "hash": "014782599cc838b021ec68b07ad4ea02"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/form.tsx": {
+    "mtime": 1777888410.3523135,
+    "hash": "1b0aa6302b9017ea2a1307c22a1d2983"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/dropdown-menu.tsx": {
+    "mtime": 1777888410.3519516,
+    "hash": "32156e221f3473280114c80fdb818829"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/sheet.tsx": {
+    "mtime": 1777888410.3600652,
+    "hash": "f9dab8daf0021ef0481f3913acb1dc4e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/drawer.tsx": {
+    "mtime": 1777888410.3515096,
+    "hash": "8be333e8fd8e42576b1b5f72f07f4337"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/textarea.tsx": {
+    "mtime": 1777888410.3644001,
+    "hash": "c7aad96fb9545210d53135a96c76ed6b"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/resizable.tsx": {
+    "mtime": 1777888410.3581333,
+    "hash": "d9fcb9203c749fcab4e125a99bb12a86"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/toggle.tsx": {
+    "mtime": 1777888410.365707,
+    "hash": "b98a69052f115695d2a9455da07632be"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/carousel.tsx": {
+    "mtime": 1777888410.3469472,
+    "hash": "e324c68ae00cd5aed49317638abd429a"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/pagination.tsx": {
+    "mtime": 1777888410.3557506,
+    "hash": "fac6cdbb4bbf78b273d85cd36d6cbb49"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/tooltip.tsx": {
+    "mtime": 1777888410.3664587,
+    "hash": "67d71db5a1ab935695d1def497f5b8a6"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/menubar.tsx": {
+    "mtime": 1777888410.3545818,
+    "hash": "5870465653e12c3d0e35a2fad6f9faa9"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/toggle-group.tsx": {
+    "mtime": 1777888410.3650484,
+    "hash": "ac26383acf721d116ca8e3ab5c5355d5"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/badge.tsx": {
+    "mtime": 1777888410.3417804,
+    "hash": "81cade001fc4260f9943e18dcd79449b"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/dialog.tsx": {
+    "mtime": 1777888410.3508263,
+    "hash": "9a859a6e0e4c40794b34632118502eec"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/input.tsx": {
+    "mtime": 1777888410.3536706,
+    "hash": "1d4cc52a4cd8afb3e18e45bda942bb8a"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/input-otp.tsx": {
+    "mtime": 1777888410.3533018,
+    "hash": "58cff10c8942cac8483c0bcd65d39d3c"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/context-menu.tsx": {
+    "mtime": 1777888410.350126,
+    "hash": "e9d689beb53d9adb63165bfe64838bf6"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/hover-card.tsx": {
+    "mtime": 1777888410.35287,
+    "hash": "1442794c5ca2a78d69e4e613b315ed3d"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/chart.tsx": {
+    "mtime": 1777888410.3477883,
+    "hash": "6a3baf94f2e89f1f97d4d7a28f3622d2"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/select.tsx": {
+    "mtime": 1777888410.3592556,
+    "hash": "ec00ac14b94b6272d12a6ae6c380aa9c"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/alert.tsx": {
+    "mtime": 1777888410.3391793,
+    "hash": "f993d7e96b1e25ce50e68ed97e11d2a8"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/checkbox.tsx": {
+    "mtime": 1777888410.3483663,
+    "hash": "142bf28afc40346e352be4b29aad7d55"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/tabs.tsx": {
+    "mtime": 1777888410.363933,
+    "hash": "e3558f35f8b847fee9f67da1120a7bce"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/collapsible.tsx": {
+    "mtime": 1777888410.3489923,
+    "hash": "767631bbc344945c236f185f4078d71d"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/table.tsx": {
+    "mtime": 1777888410.363144,
+    "hash": "7cc889989d53894b659903c73aded96e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/navigation-menu.tsx": {
+    "mtime": 1777888410.354976,
+    "hash": "169a6451373dc5e17c1b3da2e646d0f2"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/card.tsx": {
+    "mtime": 1777888410.3460236,
+    "hash": "d6c48ea36221b9cdc3576d305d12d5d5"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/breadcrumb.tsx": {
+    "mtime": 1777888410.3425848,
+    "hash": "bb9ac254f12662b20d5d50b84308bf3a"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/skeleton.tsx": {
+    "mtime": 1777888410.361238,
+    "hash": "41b182e6e2fc3805960d41e767d4a972"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/aspect-ratio.tsx": {
+    "mtime": 1777888410.3401868,
+    "hash": "c5c364545e1b25a94e9e752cd67ad048"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/separator.tsx": {
+    "mtime": 1777888410.3597305,
+    "hash": "433d163c4ffa00b59398a0c293198b5e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/button.tsx": {
+    "mtime": 1777969920.7305944,
+    "hash": "434e2246779e00db69f6440214b55294"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/sonner.tsx": {
+    "mtime": 1777888410.362157,
+    "hash": "97f59f60be3413196d095fcbf7383216"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/label.tsx": {
+    "mtime": 1777888410.354135,
+    "hash": "7e35df4ca8edd0835efd97ca7937ef92"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/calendar.tsx": {
+    "mtime": 1777888410.3450391,
+    "hash": "415d91d7006d4cc654e27620fca340f6"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/switch.tsx": {
+    "mtime": 1777888410.362705,
+    "hash": "82f5d8b0c59bb7ff305caa9f502e79ff"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/accordion.tsx": {
+    "mtime": 1777888410.3379266,
+    "hash": "1152021ea2d7f6dbffa8a9c49b4fc657"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/sidebar.tsx": {
+    "mtime": 1777888410.360681,
+    "hash": "1569d08f4b4c4e139d4b6d070f0e05e3"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/popover.tsx": {
+    "mtime": 1777888410.3560493,
+    "hash": "f18aa1da2144f25ee60795c539c51bcd"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/scroll-area.tsx": {
+    "mtime": 1777888410.3587465,
+    "hash": "87b65d3eb26f2b02ff35a7acea585ba5"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/progress.tsx": {
+    "mtime": 1777888410.357033,
+    "hash": "55c462e5c9dd678dcf2c0c510b014ac4"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/ui/radio-group.tsx": {
+    "mtime": 1777888410.357616,
+    "hash": "357bc630a588800655147312e167ac54"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/conversation-rail.tsx": {
+    "mtime": 1778048940.9040267,
+    "hash": "f31e4c349dbbbf9d7acce2967c2a9848"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/chat-documents-sheet.tsx": {
+    "mtime": 1778048915.3902323,
+    "hash": "ccce2c5dfd15ca9f87ee551649b0685e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/chat-message-area.tsx": {
+    "mtime": 1778062195.324876,
+    "hash": "0d8eed3a50ad5043ece5d9b685f0515a"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/resolved-chat-view.tsx": {
+    "mtime": 1778062322.1348546,
+    "hash": "be8ec17124b7206bac044b78c3d7812e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/chat-error-state.tsx": {
+    "mtime": 1778062130.6521125,
+    "hash": "af3e6083b74b4445fa142453cf859f4d"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/chat-document-selector.tsx": {
+    "mtime": 1778064015.3036747,
+    "hash": "fba98d2714e72681f558231c250b019b"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/markdown.tsx": {
+    "mtime": 1777888410.335156,
+    "hash": "2303e5be25168c0596482be45fa27c34"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/chat-composer.tsx": {
+    "mtime": 1778048879.834125,
+    "hash": "ea14616fcfcaf48ba3b9d2bee8c367f4"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/chat-conversation-header.tsx": {
+    "mtime": 1778062249.4737177,
+    "hash": "26f9a5ba563a920f85503284e5f591fd"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/thinking-row.tsx": {
+    "mtime": 1778043655.0297153,
+    "hash": "dd0c7d9471c5408ea9d5c155765274b1"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/chat-loading-state.tsx": {
+    "mtime": 1778062090.119689,
+    "hash": "6519913bddf3331288376683e4e31f07"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/empty-chat-state.tsx": {
+    "mtime": 1778048871.422685,
+    "hash": "63ade7c3ca450f7c7f777a7187c0589f"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/components/chat/message-row.tsx": {
+    "mtime": 1778141684.813038,
+    "hash": "921ccfd3af7d1b07c4ae09e68dc3aae3"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/pages/login.tsx": {
+    "mtime": 1777957803.8663259,
+    "hash": "37282938f81be6dbdabc3457b386efec"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/pages/documents.tsx": {
+    "mtime": 1778049019.2411547,
+    "hash": "a0238bdf6ad3d30aadb056ae9409b8f3"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/pages/register.tsx": {
+    "mtime": 1777957803.8663664,
+    "hash": "3f9c9f196bf57ffae5f2e7037e7490dd"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/pages/chat.tsx": {
+    "mtime": 1778141617.2906914,
+    "hash": "576145bccedc3cdb512d81a08badb55d"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/validations/auth.validation.ts": {
+    "mtime": 1777956845.6188443,
+    "hash": "46604f690f4d04132b6d4ddceab39c04"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/config/app.config.ts": {
+    "mtime": 1778045414.927199,
+    "hash": "8ba6dbbec3389209f460a0c7e8daa2fa"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/config/file-upload.config.ts": {
+    "mtime": 1778495342.3395257,
+    "hash": "66a2a7521453c12ccd0a6c22f110d5df"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/config/api.config.ts": {
+    "mtime": 1778066936.0220697,
+    "hash": "340ff35f1b5415b6d55ad5aaf097057e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/hooks/use-mobile.tsx": {
+    "mtime": 1777888410.3680494,
+    "hash": "c0a0bdd4638c391a1dd06ac82074e60b"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/hooks/api-hooks/auth/use-auth-mutations.ts": {
+    "mtime": 1777963576.794342,
+    "hash": "af84227b18f75e43232f48be7a179c5e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/hooks/api-hooks/documents/use-document-mutations.ts": {
+    "mtime": 1777979635.2376657,
+    "hash": "5020f19bf864844b1b739da8112b47d1"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/hooks/api-hooks/documents/use-documents-query.ts": {
+    "mtime": 1777979635.2966628,
+    "hash": "315f9620ba91a8321dd31259da9ac163"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/hooks/api-hooks/chat/use-rag-feedback-mutation.ts": {
+    "mtime": 1778070604.3974352,
+    "hash": "383e84fad7261ccba7906c668a7c5f6f"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/hooks/api-hooks/chat/use-chat-mutations.ts": {
+    "mtime": 1778048841.9424152,
+    "hash": "ce89291563834db38f0e29042c0e6f76"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/hooks/api-hooks/chat/use-chat-query.ts": {
+    "mtime": 1778048841.874943,
+    "hash": "ac175120846c387e9fbd86a51cea6f3e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/constants/api.constants.ts": {
+    "mtime": 1778070604.316427,
+    "hash": "66df111ef4ea1add5f88c6ba3666a2d8"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/src/constants/chat.constants.ts": {
+    "mtime": 1778048871.3098595,
+    "hash": "e0864e1ecf9aeadff80a6bb4dac8e069"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/scripts/validate-env.mjs": {
+    "mtime": 1777979635.638645,
+    "hash": "e0e398fa5e2ab0a0af5c1641e321096a"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/ocr-service/app.py": {
+    "mtime": 1778237502.1089447,
+    "hash": "c7d1aa85bfb338ee63d45074278f828f"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/AGENTS.md": {
+    "mtime": 1778673300.4781132,
+    "hash": "0a0b9c83820bf0b0d59534008472272c"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/server/README.md": {
+    "mtime": 1777886842.0708635,
+    "hash": "f9b30a57e215bc0b63868065fc71a1ac"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/client/index.html": {
+    "mtime": 1777898088.1894138,
+    "hash": "8fc75944034cfeb093d0ce32a40a8365"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/ocr-service/requirements.txt": {
+    "mtime": 1778238942.3668797,
+    "hash": "f5c877f0f30dd49405fd7fccd9f9f81e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/ocr-service/README.md": {
+    "mtime": 1778498202.282615,
+    "hash": "5bf1e6d16ba3dcfc2e2a6de645c93f38"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/project-context/SERVER.MD": {
+    "mtime": 1778649183.9451764,
+    "hash": "deb9edd50a536f566cd7ffed327bc7da"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/project-context/RAG_FRONTEND_TASKS.MD": {
+    "mtime": 1778070964.8539002,
+    "hash": "690a852fab9682e8174fac71588ca66b"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/project-context/RAG_SYSTEM_AUDIT_REPORT.md": {
+    "mtime": 1778672511.042893,
+    "hash": "f6bb5c45b770a068d048d7af3dbff0f1"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/project-context/MASTER_PROJECT_REFERENCE.MD": {
+    "mtime": 1778672503.2747207,
+    "hash": "e94938c85926a4db3c2047a5f7c98a0d"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/project-context/TECH-STACK.md": {
+    "mtime": 1777890816.076106,
+    "hash": "8125e853ec5068f851bf926af4a8e34e"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/project-context/RAG_INTEGRATION_PHASES.MD": {
+    "mtime": 1778070981.347924,
+    "hash": "fcab33530d5c823c5cdec0e20858912c"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/project-context/RAG_BACKEND_TASKS.MD": {
+    "mtime": 1778070964.7508998,
+    "hash": "0b26111e89f88bde06911455812e39fe"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/project-context/CLIENT.MD": {
+    "mtime": 1778495345.8866007,
+    "hash": "f5558fe5ef25e3d05e6e0a0d0dab0d3c"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/project-context/architecture/SERVER_STRUCTURE_GUIDE.md": {
+    "mtime": 1777895447.0703945,
+    "hash": "9a2e1b3cb32f2defe5e8cff207eff0f9"
+  },
+  "/home/appinventiv/Documents/projects/learning/rag_application_from_scrach/project-context/architecture/CLIENT_STRUCTURE_GUIDE.md": {
+    "mtime": 1777890629.8899734,
+    "hash": "f30564dda2baef1be02f45b8fd75a8c4"
+  }
+}
