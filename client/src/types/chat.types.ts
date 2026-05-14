@@ -15,6 +15,7 @@ export type QueryIntent =
 export type ConfidenceLevel = "high" | "medium" | "low";
 
 export type Citation = {
+  sourceId?: string;
   documentId: string;
   chunkId: string;
   fileName: string;
@@ -27,6 +28,19 @@ export type TokenUsage = {
   promptTokens: number;
   completionTokens: number;
   totalTokens: number;
+};
+
+export type RagStageLatencies = {
+  documentResolutionMs?: number;
+  queryUnderstandingMs?: number;
+  queryExpansionMs?: number;
+  retrievalMs?: number;
+  rerankingMs?: number;
+  parentEnrichmentMs?: number;
+  citationMs?: number;
+  generationMs?: number;
+  sourceMarkerValidationMs?: number;
+  confidenceMs?: number;
 };
 
 export type ChatMessage = {
@@ -82,6 +96,7 @@ export type RagAnswer = {
   confidence: ConfidenceLevel;
   usedChunks: string[];
   tokenUsage?: TokenUsage;
+  stageLatencies: RagStageLatencies;
 };
 
 export type RagFeedbackPayload = {

@@ -46,7 +46,7 @@ function getConfidenceClassName(confidence: ConfidenceLevel): string {
 }
 
 function formatCitationLabel(citation: NonNullable<ChatMessage["citations"]>[number]): string {
-  const parts = [citation.fileName];
+  const parts = citation.sourceId ? [citation.sourceId, citation.fileName] : [citation.fileName];
 
   if (citation.pageNumber) {
     parts.push(`page ${citation.pageNumber}`);
