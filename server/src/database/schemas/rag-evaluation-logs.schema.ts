@@ -57,6 +57,10 @@ export const ragEvaluationLogs = pgTable(
     confidence: confidenceLevelEnum('confidence').notNull(),
     confidenceScore: integer('confidence_score').default(0).notNull(),
     latencyMs: integer('latency_ms').default(0).notNull(),
+    stageLatencies: jsonb('stage_latencies')
+      .$type<Record<string, number>>()
+      .notNull()
+      .default({}),
     tokenUsage: jsonb('token_usage').$type<Record<string, number>>(),
     modelUsed: varchar('model_used', { length: 120 }).notNull(),
     embeddingModelUsed: varchar('embedding_model_used', {

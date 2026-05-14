@@ -9,6 +9,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 
 import { documentParentSections } from './document-parent-sections.schema';
 import { documents } from './documents.schema';
@@ -69,6 +70,10 @@ export const documentChunks = pgTable(
     ),
     index('document_chunks_parent_section_idx').on(table.parentSectionId),
     index('document_chunks_content_type_idx').on(table.contentType),
+    index('document_chunks_sparse_text_idx').using(
+      'gin',
+      sql`to_tsvector('simple', coalesce(${table.sparseText}, ${table.content}))`,
+    ),
   ],
 );
 

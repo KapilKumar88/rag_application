@@ -302,11 +302,19 @@ export const envSchema = z
     RAG_DISTANCE_METRIC: z.literal('cosine').default('cosine'),
     RAG_SEARCH_MODE: z.literal('hybrid').default('hybrid'),
     RAG_INITIAL_TOP_K: z.coerce.number().int().min(1).max(100).default(50),
+    RAG_RETRIEVAL_CONCURRENCY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(10)
+      .default(3),
     RAG_RERANK_TOP_K: z.coerce.number().int().min(1).max(100).default(50),
     RAG_FINAL_CONTEXT_MIN: z.coerce.number().int().min(1).max(20).default(6),
     RAG_FINAL_CONTEXT_MAX: z.coerce.number().int().min(1).max(20).default(10),
     RAG_DENSE_WEIGHT: z.coerce.number().min(0).max(1).default(0.6),
     RAG_SPARSE_WEIGHT: z.coerce.number().min(0).max(1).default(0.4),
+    RAG_RRF_K: z.coerce.number().int().min(1).max(200).default(60),
+    RAG_TABLE_RESULT_BOOST: z.coerce.number().min(1).max(3).default(1.15),
 
     RAG_RERANKER_PROVIDER: z.enum(['local', 'disabled']).default('local'),
     RAG_CHUNK_SIZE: z.coerce.number().int().min(200).max(2000).default(800),

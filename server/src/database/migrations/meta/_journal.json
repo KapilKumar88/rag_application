@@ -43,6 +43,13 @@
       "when": 1778071041492,
       "tag": "0005_friendly_toad_men",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1778757479750,
+      "tag": "0006_lazy_mach_iv",
+      "breakpoints": true
     }
   ]
 }
