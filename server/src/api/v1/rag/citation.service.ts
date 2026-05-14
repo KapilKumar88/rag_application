@@ -7,7 +7,7 @@ export class CitationService {
   createCitations(chunks: RerankedChunk[]): Citation[] {
     const citations = new Map<string, Citation>();
 
-    for (const chunk of chunks) {
+    for (const [index, chunk] of chunks.entries()) {
       const key = `${chunk.documentId}:${chunk.chunkId}`;
 
       if (citations.has(key)) {
@@ -15,6 +15,7 @@ export class CitationService {
       }
 
       citations.set(key, {
+        sourceId: `S${index + 1}`,
         documentId: chunk.documentId,
         chunkId: chunk.chunkId,
         fileName: chunk.metadata.fileName,

@@ -61,6 +61,7 @@ export class HybridRetrieverService {
       sparseRows,
       denseWeight,
       sparseWeight,
+      rrfK: this.config.RAG_RRF_K,
     });
 
     return {
@@ -75,14 +76,23 @@ export class HybridRetrieverService {
     sparseRows: RagChunkRecord[];
     denseWeight: number;
     sparseWeight: number;
+    rrfK: number;
   }): HybridSearchResult[] {
     const byChunkId = new Map<string, HybridSearchResult>();
     const denseScoreByChunkId = new Map(
       params.denseMatches.map((match) => [match.chunkId, match.score]),
     );
+    const denseRankByChunkId = new Map(
+      params.denseMatches.map((match, index) => [match.chunkId, index + 1]),
+    );
+    const sparseRankByChunkId = new Map(
+      params.sparseRows.map((row, index) => [row.id, index + 1]),
+    );
 
     for (const row of params.denseRows) {
       const denseScore = denseScoreByChunkId.get(row.id);
+      const denseRank = denseRankByChunkId.get(row.id);
+      const sparseRank = sparseRankByChunkId.get(row.id);
 
       byChunkId.set(row.id, {
         chunkId: row.id,
@@ -90,10 +100,12 @@ export class HybridRetrieverService {
         text: row.content,
         metadata: this.toMetadata(row),
         denseScore,
-        combinedScore: this.calculateCombinedScore({
-          denseScore,
+        combinedScore: this.calculateReciprocalRankScore({
+          denseRank,
+          sparseRank,
           denseWeight: params.denseWeight,
           sparseWeight: params.sparseWeight,
+          rrfK: params.rrfK,
         }),
       });
     }
@@ -101,14 +113,17 @@ export class HybridRetrieverService {
     for (const row of params.sparseRows) {
       const existing = byChunkId.get(row.id);
       const sparseScore = row.sparseScore ?? 0;
+      const denseRank = denseRankByChunkId.get(row.id);
+      const sparseRank = sparseRankByChunkId.get(row.id);
 
       if (existing) {
         existing.sparseScore = sparseScore;
-        existing.combinedScore = this.calculateCombinedScore({
-          denseScore: existing.denseScore,
-          sparseScore,
+        existing.combinedScore = this.calculateReciprocalRankScore({
+          denseRank,
+          sparseRank,
           denseWeight: params.denseWeight,
           sparseWeight: params.sparseWeight,
+          rrfK: params.rrfK,
         });
         continue;
       }
@@ -119,10 +134,12 @@ export class HybridRetrieverService {
         text: row.content,
         metadata: this.toMetadata(row),
         sparseScore,
-        combinedScore: this.calculateCombinedScore({
-          sparseScore,
+        combinedScore: this.calculateReciprocalRankScore({
+          denseRank,
+          sparseRank,
           denseWeight: params.denseWeight,
           sparseWeight: params.sparseWeight,
+          rrfK: params.rrfK,
         }),
       });
     }
@@ -132,16 +149,43 @@ export class HybridRetrieverService {
     );
   }
 
-  private calculateCombinedScore(params: {
-    denseScore?: number;
-    sparseScore?: number;
+  private calculateReciprocalRankScore(params: {
+    denseRank?: number;
+    sparseRank?: number;
     denseWeight: number;
     sparseWeight: number;
+    rrfK: number;
   }): number {
-    const denseScore = params.denseScore ?? 0;
-    const sparseScore = params.sparseScore ?? 0;
+    const denseScore = this.calculateWeightedRankScore({
+      rank: params.denseRank,
+      weight: params.denseWeight,
+      rrfK: params.rrfK,
+    });
+    const sparseScore = this.calculateWeightedRankScore({
+      rank: params.sparseRank,
+      weight: params.sparseWeight,
+      rrfK: params.rrfK,
+    });
+    const maxScore =
+      (params.denseWeight + params.sparseWeight) / (params.rrfK + 1);
 
-    return denseScore * params.denseWeight + sparseScore * params.sparseWeight;
+    if (maxScore === 0) {
+      return 0;
+    }
+
+    return (denseScore + sparseScore) / maxScore;
+  }
+
+  private calculateWeightedRankScore(params: {
+    rank?: number;
+    weight: number;
+    rrfK: number;
+  }): number {
+    if (!params.rank) {
+      return 0;
+    }
+
+    return params.weight / (params.rrfK + params.rank);
   }
 
   private toMetadata(row: RagChunkRecord): ChunkMetadata {

@@ -37,6 +37,11 @@ export class ConfidenceService {
       reasons.push('answer reports insufficient context');
     }
 
+    if (input.sourceMarkerValidation && !input.sourceMarkerValidation.valid) {
+      score = Math.min(score, 35);
+      reasons.push(...input.sourceMarkerValidation.reasons);
+    }
+
     return {
       level: this.toLevel(score),
       score,

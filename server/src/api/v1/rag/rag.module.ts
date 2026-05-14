@@ -17,6 +17,7 @@ import { RagPipelineRouterService } from './rag-pipeline/rag-pipeline-router.ser
 import { RagRepository } from './rag.repository';
 import { RagService } from './rag.service';
 import { RerankerService } from './reranker.service';
+import { SourceMarkerValidatorService } from './source-marker-validator.service';
 import { SparseRetrieverService } from './sparse-retriever.service';
 
 @Module({
@@ -37,6 +38,7 @@ import { SparseRetrieverService } from './sparse-retriever.service';
     RagRepository,
     RagService,
     RerankerService,
+    SourceMarkerValidatorService,
     SparseRetrieverService,
   ],
   exports: [RagPipelineRouterService, RagService],

@@ -7,6 +7,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiTags,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 
@@ -20,6 +21,7 @@ import { CurrentUser } from '../../../guard/decorators/current-user.decorator';
 import { askRagSchema, type AskRagDto } from './dto/ask-rag.dto';
 import { ragFeedbackSchema, type RagFeedbackDto } from './dto/rag-feedback.dto';
 import { RagService } from './rag.service';
+import { RateLimit } from '../../../guard/rate-limit/rate-limit.decorator';
 
 import type { AuthUserResponse } from '../../../types/auth-response.types';
 import type { SchemaObject } from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
@@ -28,6 +30,7 @@ const citationSchema: SchemaObject = {
   type: 'object',
   required: ['documentId', 'chunkId', 'fileName'],
   properties: {
+    sourceId: { type: 'string', example: 'S1' },
     documentId: { type: 'string', format: 'uuid' },
     chunkId: { type: 'string', format: 'uuid' },
     fileName: { type: 'string', example: 'policy.pdf' },
@@ -47,9 +50,30 @@ const tokenUsageSchema: SchemaObject = {
   },
 };
 
+const stageLatenciesSchema: SchemaObject = {
+  type: 'object',
+  additionalProperties: { type: 'number' },
+  example: {
+    documentResolutionMs: 2,
+    queryUnderstandingMs: 1,
+    retrievalMs: 80,
+    rerankingMs: 3,
+    parentEnrichmentMs: 6,
+    generationMs: 1200,
+    confidenceMs: 1,
+  },
+};
+
 const ragAnswerSchema: SchemaObject = {
   type: 'object',
-  required: ['requestId', 'answer', 'citations', 'confidence', 'usedChunks'],
+  required: [
+    'requestId',
+    'answer',
+    'citations',
+    'confidence',
+    'usedChunks',
+    'stageLatencies',
+  ],
   properties: {
     requestId: { type: 'string', format: 'uuid' },
     answer: { type: 'string', example: 'Based on the available documents...' },
@@ -64,6 +88,7 @@ const ragAnswerSchema: SchemaObject = {
       items: { type: 'string', format: 'uuid' },
     },
     tokenUsage: tokenUsageSchema,
+    stageLatencies: stageLatenciesSchema,
   },
 };
 
@@ -74,6 +99,7 @@ export class RagController {
   constructor(private readonly ragService: RagService) {}
 
   @Post('ask')
+  @RateLimit({ key: 'rag-ask', limit: 30, windowMs: 5 * 60 * 1000 })
   @ApiOperation({ summary: 'Ask a grounded RAG question' })
   @ApiBody({
     schema: {
@@ -107,6 +133,10 @@ export class RagController {
     description: 'Authentication required',
     schema: apiErrorResponseSchema({ message: 'Authentication required' }),
   })
+  @ApiTooManyRequestsResponse({
+    description: 'RAG ask rate limit exceeded',
+    schema: apiErrorResponseSchema({ message: 'Rate limit exceeded' }),
+  })
   @ApiCommonErrorResponses()
   @HttpCode(HttpStatus.CREATED)
   ask(
@@ -120,6 +150,7 @@ export class RagController {
   }
 
   @Post('feedback')
+  @RateLimit({ key: 'rag-feedback', limit: 60, windowMs: 5 * 60 * 1000 })
   @ApiOperation({ summary: 'Save feedback for a RAG answer' })
   @ApiBody({
     schema: {
@@ -146,6 +177,10 @@ export class RagController {
   @ApiNotFoundResponse({
     description: 'RAG request log not found',
     schema: apiErrorResponseSchema({ message: 'RAG request log not found' }),
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'RAG feedback rate limit exceeded',
+    schema: apiErrorResponseSchema({ message: 'Rate limit exceeded' }),
   })
   @ApiCommonErrorResponses()
   @HttpCode(HttpStatus.OK)

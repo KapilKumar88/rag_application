@@ -16,6 +16,7 @@ import type {
   ConfidenceLevel,
   QueryIntent,
   RagFeedbackValue,
+  RagStageLatencies,
   TokenUsage,
 } from '../../../types/rag.types';
 import type { Document } from '../../../database/schemas/documents.schema';
@@ -62,6 +63,7 @@ export type RagLogInput = {
   confidence: ConfidenceLevel;
   confidenceScore: number;
   latencyMs: number;
+  stageLatencies: RagStageLatencies;
   tokenUsage?: TokenUsage;
   modelUsed: string;
   embeddingModelUsed: string;
@@ -138,7 +140,7 @@ export class RagRepository {
       return [];
     }
 
-    const tsQuery = sql`plainto_tsquery('simple', ${params.query})`;
+    const tsQuery = sql`websearch_to_tsquery('simple', ${params.query})`;
     const textVector = sql`to_tsvector('simple', coalesce(${documentChunks.sparseText}, ${documentChunks.content}))`;
     const score = sql<number>`ts_rank_cd(${textVector}, ${tsQuery})`;
     const conditions = [
@@ -202,6 +204,7 @@ export class RagRepository {
       confidence: params.confidence,
       confidenceScore: params.confidenceScore,
       latencyMs: params.latencyMs,
+      stageLatencies: params.stageLatencies,
       tokenUsage: params.tokenUsage
         ? {
             promptTokens: params.tokenUsage.promptTokens,
