@@ -20,6 +20,7 @@ import {
   ApiOperation,
   ApiProduces,
   ApiTags,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
@@ -31,6 +32,7 @@ import {
   apiSuccessResponseSchema,
 } from '../../../common/swagger/api-response-schemas';
 import { CurrentUser } from '../../../guard/decorators/current-user.decorator';
+import { RateLimit } from '../../../guard/rate-limit/rate-limit.decorator';
 import { ChatService } from './chat.service';
 import {
   conversationIdSchema,
@@ -323,6 +325,7 @@ export class ChatController {
   }
 
   @Post('conversations/:id/stream')
+  @RateLimit({ key: 'chat-stream', limit: 20, windowMs: 5 * 60 * 1000 })
   @ApiOperation({ summary: 'Stream a document-grounded chat response' })
   @ApiProduces('text/event-stream')
   @ApiBody({
@@ -367,6 +370,10 @@ export class ChatController {
     schema: apiErrorResponseSchema({
       message: 'At least one indexed document is required for chat',
     }),
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Chat stream rate limit exceeded',
+    schema: apiErrorResponseSchema({ message: 'Rate limit exceeded' }),
   })
   @ApiCommonErrorResponses()
   @Header('Content-Type', 'text/event-stream')

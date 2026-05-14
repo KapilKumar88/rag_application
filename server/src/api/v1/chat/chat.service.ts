@@ -28,6 +28,7 @@ import type { ConfigType } from '@nestjs/config';
 import type {
   Citation,
   ConfidenceLevel,
+  RagPipelineResult,
   TokenUsage,
 } from '../../../types/rag.types';
 
@@ -241,29 +242,44 @@ export class ChatService {
         'Running hybrid retrieval across the selected documents.',
       );
 
-      const result = await this.ragPipelineRouter.run({
+      let result: RagPipelineResult | null = null;
+
+      for await (const event of this.ragPipelineRouter.stream({
         userId: params.userId,
         conversationId: params.conversationId,
         documentIds,
         question: params.payload.message,
         model: params.payload.model,
-      });
+        signal: params.signal,
+      })) {
+        if (params.signal.aborted) {
+          return;
+        }
 
-      yield* this.createThinkingEvent(
-        `Selected ${result.usedChunks.length} grounded context chunk${result.usedChunks.length === 1 ? '' : 's'}.`,
-      );
-      yield* this.createThinkingEvent(
-        'Generating a grounded answer with citations.',
-      );
+        if (event.type === 'retrieval_complete') {
+          yield* this.createThinkingEvent(
+            `Selected ${event.usedChunks.length} grounded context chunk${event.usedChunks.length === 1 ? '' : 's'}.`,
+          );
+          yield* this.createThinkingEvent(
+            'Generating a grounded answer with citations.',
+          );
+          continue;
+        }
 
-      if (params.signal.aborted) {
-        return;
+        if (event.type === 'token') {
+          yield {
+            event: 'token',
+            data: { content: event.content },
+          };
+          continue;
+        }
+
+        result = event.result;
       }
 
-      yield {
-        event: 'token',
-        data: { content: result.answer },
-      };
+      if (params.signal.aborted || !result) {
+        return;
+      }
 
       if (result.tokenUsage) {
         await this.chatRepository.updateMessageTokenUsage({
@@ -476,6 +492,10 @@ export class ChatService {
       chunkId: value.chunkId,
       fileName: value.fileName,
     };
+
+    if (typeof value.sourceId === 'string') {
+      citation.sourceId = value.sourceId;
+    }
 
     if (typeof value.pageNumber === 'number') {
       citation.pageNumber = value.pageNumber;

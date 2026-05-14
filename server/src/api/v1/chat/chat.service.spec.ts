@@ -7,7 +7,10 @@ import type { Document } from '../../../database/schemas/documents.schema';
 import type { ChatConversation, ChatMessage } from '../../../database/schemas';
 import type llmConfig from '../../../config/llm.config';
 import type { ConfigType } from '@nestjs/config';
-import type { RagPipelineRouterService } from '../rag/rag-pipeline/rag-pipeline-router.service';
+import type {
+  RagPipelineRouterService,
+  RagPipelineStreamEvent,
+} from '../rag/rag-pipeline/rag-pipeline-router.service';
 import type { RagPipelineResult } from '../../../types/rag.types';
 
 type MockedChatRepository = Pick<
@@ -22,7 +25,7 @@ type MockedChatRepository = Pick<
   | 'updateMessageTokenUsage'
 >;
 
-type MockedRagPipelineRouter = Pick<RagPipelineRouterService, 'run'>;
+type MockedRagPipelineRouter = Pick<RagPipelineRouterService, 'run' | 'stream'>;
 
 const now = new Date('2026-05-06T00:00:00.000Z');
 
@@ -105,7 +108,30 @@ function createRagResult(
     modelUsed: 'llama3.1:8b',
     embeddingModelUsed: 'text-embedding-3-large',
     latencyMs: 100,
+    stageLatencies: {},
     ...overrides,
+  };
+}
+
+async function* createRagStream(
+  result: RagPipelineResult,
+  tokens: string[] = [result.answer],
+): AsyncIterable<RagPipelineStreamEvent> {
+  yield {
+    type: 'retrieval_complete',
+    usedChunks: result.usedChunks,
+  };
+
+  for (const token of tokens) {
+    yield {
+      type: 'token',
+      content: token,
+    };
+  }
+
+  yield {
+    type: 'result',
+    result,
   };
 }
 
@@ -124,6 +150,7 @@ function createService(
   };
   const ragPipelineRouter: jest.Mocked<MockedRagPipelineRouter> = {
     run: jest.fn(),
+    stream: jest.fn(),
   };
   const service = new ChatService(
     repository as unknown as ChatRepository,
@@ -233,16 +260,17 @@ describe('ChatService', () => {
         content: insufficientAnswer,
         confidence: 'low',
       });
-    ragPipelineRouter.run.mockResolvedValue(
-      createRagResult({
-        answer: insufficientAnswer,
-        citations: [],
-        confidence: 'low',
-        usedChunks: [],
-        retrievedChunkIds: [],
-        rerankedChunkIds: [],
-        finalChunkIds: [],
-      }),
+    const ragResult = createRagResult({
+      answer: insufficientAnswer,
+      citations: [],
+      confidence: 'low',
+      usedChunks: [],
+      retrievedChunkIds: [],
+      rerankedChunkIds: [],
+      finalChunkIds: [],
+    });
+    ragPipelineRouter.stream.mockImplementation(() =>
+      createRagStream(ragResult),
     );
 
     const events = await collectEvents(service);
@@ -281,16 +309,22 @@ describe('ChatService', () => {
     repository.addMessage
       .mockResolvedValueOnce(userMessage)
       .mockResolvedValueOnce(assistantMessage);
-    ragPipelineRouter.run.mockResolvedValue(createRagResult());
+    ragPipelineRouter.stream.mockImplementation(() =>
+      createRagStream(createRagResult(), [
+        'The handbook ',
+        'covers onboarding.',
+      ]),
+    );
 
     const events = await collectEvents(service);
 
-    expect(ragPipelineRouter.run).toHaveBeenCalledWith(
+    expect(ragPipelineRouter.stream).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: indexedDocument.userId,
         conversationId: conversation.id,
         documentIds: [indexedDocument.id],
         question: 'What is covered?',
+        signal: expect.any(AbortSignal),
       }),
     );
     expect(repository.addMessage).toHaveBeenLastCalledWith(
@@ -304,7 +338,8 @@ describe('ChatService', () => {
       }),
     );
     expect(events).toEqual([
-      { event: 'token', data: { content: 'The handbook covers onboarding.' } },
+      { event: 'token', data: { content: 'The handbook ' } },
+      { event: 'token', data: { content: 'covers onboarding.' } },
       {
         event: 'metadata',
         data: {
@@ -339,7 +374,9 @@ describe('ChatService', () => {
     repository.addMessage
       .mockResolvedValueOnce(userMessage)
       .mockResolvedValueOnce(assistantMessage);
-    ragPipelineRouter.run.mockResolvedValue(createRagResult());
+    ragPipelineRouter.stream.mockImplementation(() =>
+      createRagStream(createRagResult()),
+    );
 
     const events = await collectEvents(service);
 
@@ -367,14 +404,15 @@ describe('ChatService', () => {
         outputTokens: 593,
         totalTokens: 2302,
       });
-    ragPipelineRouter.run.mockResolvedValue(
-      createRagResult({
-        tokenUsage: {
-          promptTokens: 1709,
-          completionTokens: 593,
-          totalTokens: 2302,
-        },
-      }),
+    const ragResult = createRagResult({
+      tokenUsage: {
+        promptTokens: 1709,
+        completionTokens: 593,
+        totalTokens: 2302,
+      },
+    });
+    ragPipelineRouter.stream.mockImplementation(() =>
+      createRagStream(ragResult),
     );
 
     await collectEvents(service);
