@@ -79,6 +79,20 @@ export class DocumentIngestionQueueService implements OnModuleDestroy {
     }
   }
 
+  async healthCheck(): Promise<string | undefined> {
+    if (!this.connection) {
+      return 'Redis not configured; document ingestion uses inline fallback';
+    }
+
+    const result = await this.connection.ping();
+
+    if (result !== 'PONG') {
+      throw new Error('Redis ping failed');
+    }
+
+    return undefined;
+  }
+
   async onModuleDestroy(): Promise<void> {
     await this.worker?.close();
     await this.queue?.close();

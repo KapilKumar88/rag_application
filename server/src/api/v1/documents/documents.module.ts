@@ -57,5 +57,6 @@ import type { ConfigType } from '@nestjs/config';
     DocumentsRepository,
     DocumentsService,
   ],
+  exports: [DocumentIngestionQueueService],
 })
 export class DocumentsModule {}

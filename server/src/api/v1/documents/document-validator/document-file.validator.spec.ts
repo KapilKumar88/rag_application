@@ -37,12 +37,13 @@ function createFile(params: {
   originalname: string;
   size: number;
   buffer?: Buffer;
+  mimetype?: string;
 }): UploadedDocumentFile {
   return {
     fieldname: 'file',
     originalname: params.originalname,
     encoding: '7bit',
-    mimetype: 'text/plain',
+    mimetype: params.mimetype ?? 'text/plain',
     size: params.size,
     buffer: params.buffer ?? Buffer.from('hello'),
     stream: Readable.from([]),
@@ -79,6 +80,39 @@ describe('DocumentFileValidator', () => {
     ).toThrow(PayloadTooLargeException);
   });
 
+  it('rejects binary files whose signature does not match the extension', () => {
+    const validator = new DocumentFileValidator(config);
+
+    expect(() =>
+      validator.validate(
+        createFile({
+          originalname: 'fake.pdf',
+          size: 100,
+          buffer: Buffer.from('not a pdf'),
+          mimetype: 'application/pdf',
+        }),
+      ),
+    ).toThrow(UnprocessableEntityException);
+  });
+
+  it('accepts pdf files with a valid signature', () => {
+    const validator = new DocumentFileValidator(config);
+
+    const result = validator.validate(
+      createFile({
+        originalname: 'policy.pdf',
+        size: 100,
+        buffer: Buffer.from('%PDF-1.7\nbody'),
+        mimetype: 'application/pdf',
+      }),
+    );
+
+    expect(result).toEqual({
+      extension: '.pdf',
+      mimeType: 'application/pdf',
+    });
+  });
+
   it('accepts configured document extensions', () => {
     const validator = new DocumentFileValidator(config);
 
@@ -102,6 +136,9 @@ describe('DocumentFileValidator', () => {
       createFile({
         originalname: 'legacy-report.xls',
         size: 100,
+        buffer: Buffer.from([
+          0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1,
+        ]),
       }),
     );
 
@@ -118,12 +155,36 @@ describe('DocumentFileValidator', () => {
       createFile({
         originalname: 'diagram.png',
         size: 100,
+        buffer: Buffer.from([
+          0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+        ]),
+        mimetype: 'image/png',
       }),
     );
 
     expect(result).toEqual({
       extension: '.png',
-      mimeType: 'text/plain',
+      mimeType: 'image/png',
+    });
+  });
+
+  it('accepts zip container office documents with a valid signature', () => {
+    const validator = new DocumentFileValidator(config);
+
+    const result = validator.validate(
+      createFile({
+        originalname: 'report.xlsx',
+        size: 100,
+        buffer: Buffer.from('PK\u0003\u0004content'),
+        mimetype:
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      }),
+    );
+
+    expect(result).toEqual({
+      extension: '.xlsx',
+      mimeType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
   });
 });

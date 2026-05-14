@@ -21,6 +21,7 @@ import {
   ApiOperation,
   ApiPayloadTooLargeResponse,
   ApiTags,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 
@@ -34,6 +35,7 @@ import { CurrentUser } from '../../../guard/decorators/current-user.decorator';
 import { DocumentsService } from './documents.service';
 import { documentIdSchema } from './dto/document-id.dto';
 import { listDocumentsSchema } from './dto/list-documents.dto';
+import { RateLimit } from '../../../guard/rate-limit/rate-limit.decorator';
 
 import type { AuthUserResponse } from '../../../types/auth-response.types';
 import type { UploadedDocumentFile } from '../../../types/uploaded-file.types';
@@ -92,6 +94,7 @@ export class DocumentsController {
   constructor(private readonly documentsService: DocumentsService) {}
 
   @Post()
+  @RateLimit({ key: 'document-upload', limit: 10, windowMs: 15 * 60 * 1000 })
   @UseInterceptors(FileInterceptor('file'))
   @ApiOperation({ summary: 'Upload and index a document' })
   @ApiConsumes('multipart/form-data')
@@ -123,6 +126,10 @@ export class DocumentsController {
   @ApiUnauthorizedResponse({
     description: 'Authentication required',
     schema: apiErrorResponseSchema({ message: 'Authentication required' }),
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Document upload rate limit exceeded',
+    schema: apiErrorResponseSchema({ message: 'Rate limit exceeded' }),
   })
   @ApiCommonErrorResponses()
   @HttpCode(HttpStatus.CREATED)
@@ -137,6 +144,7 @@ export class DocumentsController {
   }
 
   @Post('upload')
+  @RateLimit({ key: 'document-upload', limit: 10, windowMs: 15 * 60 * 1000 })
   @UseInterceptors(FileInterceptor('file'))
   @ApiOperation({ summary: 'Upload and index a document' })
   @ApiConsumes('multipart/form-data')
@@ -168,6 +176,10 @@ export class DocumentsController {
   @ApiUnauthorizedResponse({
     description: 'Authentication required',
     schema: apiErrorResponseSchema({ message: 'Authentication required' }),
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Document upload rate limit exceeded',
+    schema: apiErrorResponseSchema({ message: 'Rate limit exceeded' }),
   })
   @ApiCommonErrorResponses()
   @HttpCode(HttpStatus.CREATED)
