@@ -11,6 +11,7 @@ import appConfig from './config/app.config';
 import databaseConfig from './config/database.config';
 import llmConfig from './config/llm.config';
 import { SessionAuthGuard } from './guard/auth/session-auth.guard';
+import { RateLimitGuard } from './guard/rate-limit/rate-limit.guard';
 import promptsConfig from './config/prompts.config';
 import documentsConfig from './config/documents.config';
 import queueConfig from './config/queue.config';
@@ -19,6 +20,7 @@ import { DocumentsModule } from './api/v1/documents/documents.module';
 import ragConfig from './config/rag.config';
 import { RagModule } from './api/v1/rag/rag.module';
 import ocrConfig from './config/ocr.config';
+import { HealthModule } from './api/v1/health/health.module';
 
 @Module({
   imports: [
@@ -42,6 +44,7 @@ import ocrConfig from './config/ocr.config';
     AuthModule,
     ChatModule,
     DocumentsModule,
+    HealthModule,
     RagModule,
   ],
   controllers: [AppController],
@@ -50,6 +53,10 @@ import ocrConfig from './config/ocr.config';
     {
       provide: APP_GUARD,
       useClass: SessionAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RateLimitGuard,
     },
   ],
 })
