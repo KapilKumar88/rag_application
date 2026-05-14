@@ -91,6 +91,7 @@ export type QueryUnderstandingResult = {
 };
 
 export type Citation = {
+  sourceId?: string;
   documentId: string;
   chunkId: string;
   fileName: string;
@@ -103,6 +104,19 @@ export type TokenUsage = {
   promptTokens: number;
   completionTokens: number;
   totalTokens: number;
+};
+
+export type RagStageLatencies = {
+  documentResolutionMs?: number;
+  queryUnderstandingMs?: number;
+  queryExpansionMs?: number;
+  retrievalMs?: number;
+  rerankingMs?: number;
+  parentEnrichmentMs?: number;
+  citationMs?: number;
+  generationMs?: number;
+  sourceMarkerValidationMs?: number;
+  confidenceMs?: number;
 };
 
 export type RagAnswer = {
@@ -119,11 +133,20 @@ export type ConfidenceInput = {
   chunks: RerankedChunk[];
   citations: Citation[];
   answer: string;
+  sourceMarkerValidation?: SourceMarkerValidationResult;
 };
 
 export type ConfidenceResult = {
   level: ConfidenceLevel;
   score: number;
+  reasons: string[];
+};
+
+export type SourceMarkerValidationResult = {
+  valid: boolean;
+  referencedSourceIds: string[];
+  invalidSourceIds: string[];
+  uncitedSentenceCount: number;
   reasons: string[];
 };
 
@@ -133,6 +156,7 @@ export type RagPipelineInput = {
   documentIds?: string[];
   conversationId?: string;
   model?: string;
+  signal?: AbortSignal;
 };
 
 export type RagPipelineResult = RagAnswer & {
@@ -145,4 +169,5 @@ export type RagPipelineResult = RagAnswer & {
   modelUsed: string;
   embeddingModelUsed: string;
   latencyMs: number;
+  stageLatencies: RagStageLatencies;
 };

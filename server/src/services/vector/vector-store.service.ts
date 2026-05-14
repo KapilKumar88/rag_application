@@ -33,6 +33,21 @@ export type VectorSearchResult = VectorPointPayload & {
   score: number;
 };
 
+type PayloadIndexDefinition = {
+  fieldName: keyof Pick<
+    VectorPointPayload,
+    'userId' | 'documentId' | 'contentType' | 'embeddingModel'
+  >;
+  fieldSchema: Schemas['PayloadFieldSchema'];
+};
+
+const REQUIRED_PAYLOAD_INDEXES: PayloadIndexDefinition[] = [
+  { fieldName: 'userId', fieldSchema: 'keyword' },
+  { fieldName: 'documentId', fieldSchema: 'keyword' },
+  { fieldName: 'contentType', fieldSchema: 'keyword' },
+  { fieldName: 'embeddingModel', fieldSchema: 'keyword' },
+];
+
 @Injectable()
 export class VectorStoreService {
   private readonly logger = new Logger(VectorStoreService.name);
@@ -46,6 +61,10 @@ export class VectorStoreService {
       url: this.config.QDRANT_URL,
       apiKey: this.config.QDRANT_API_KEY,
     });
+  }
+
+  async healthCheck(): Promise<void> {
+    await this.client.collectionExists(this.config.QDRANT_COLLECTION);
   }
 
   async upsertDocumentVectors(points: VectorPoint[]): Promise<void> {
@@ -165,16 +184,35 @@ export class VectorStoreService {
       this.config.QDRANT_COLLECTION,
     );
 
-    if (result.exists) {
-      return;
+    if (!result.exists) {
+      await this.client.createCollection(this.config.QDRANT_COLLECTION, {
+        vectors: {
+          size: this.config.QDRANT_VECTOR_SIZE,
+          distance: 'Cosine',
+        },
+      });
     }
 
-    await this.client.createCollection(this.config.QDRANT_COLLECTION, {
-      vectors: {
-        size: this.config.QDRANT_VECTOR_SIZE,
-        distance: 'Cosine',
-      },
-    });
+    await this.ensurePayloadIndexes();
+  }
+
+  private async ensurePayloadIndexes(): Promise<void> {
+    const collection = await this.client.getCollection(
+      this.config.QDRANT_COLLECTION,
+    );
+    const existingPayloadSchema = collection.payload_schema ?? {};
+
+    for (const indexDefinition of REQUIRED_PAYLOAD_INDEXES) {
+      if (existingPayloadSchema[indexDefinition.fieldName]) {
+        continue;
+      }
+
+      await this.client.createPayloadIndex(this.config.QDRANT_COLLECTION, {
+        wait: true,
+        field_name: indexDefinition.fieldName,
+        field_schema: indexDefinition.fieldSchema,
+      });
+    }
   }
 
   private validateVectorSize(vectors: number[][]): void {

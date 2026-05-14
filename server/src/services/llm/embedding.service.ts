@@ -49,6 +49,10 @@ export class EmbeddingService {
     return provider.getDimensions();
   }
 
+  isConfigured(): boolean {
+    return this.getSelectedProvider().isConfigured();
+  }
+
   private getConfiguredProvider(): EmbeddingProvider {
     const selectedProvider = this.getSelectedProvider();
 
